@@ -1,0 +1,39 @@
+import { lifts, plans, maxes, starts, schedule } from './data.js'
+import { lastLoad } from './program.js'
+import { roundTo2p5 } from './rounding.js'
+import { scores } from './scores.js'
+import { monday, shift } from './calendar.js'
+
+export function fresh(date) {
+  return {
+    schemaVersion:1, history:[], milestones:[], celebrated:['fixed470'], timers:{},
+    settings:{bw:77, sex:'men', sound:true, vibrate:true, auto:true},
+    block:{number:1, weeks:8, start:monday(date), sessions:{}, plans:structuredClone(plans), maxes:{...maxes}, starts:{...starts}}
+  }
+}
+export function defaults(block) {
+  const {results} = scores(block)
+  return Object.fromEntries(lifts.map(id => {
+    const {single,best,tested} = results[id]
+    return [id,single ?? Math.max(tested,roundTo2p5(best))]
+  }))
+}
+export function rollover(state, newMax, date) {
+  const old = state.block
+  const block = fresh(date).block
+  block.start = monday(shift(date,6))
+  block.number = old.number+1
+  block.maxes = {...newMax}
+  block.plans = {}
+  for (const id of lifts) {
+    const scale = kg => roundTo2p5(kg / old.maxes[id] * newMax[id])
+    block.plans[id] = old.plans[id].map(cell => Array.isArray(cell) ? cell.map(scale) : scale(cell))
+  }
+  block.starts = {...old.starts}
+  for (const day of [4,5]) {
+    schedule[day].forEach((ex,i) => {
+      if (ex.id in starts) block.starts[ex.id] = lastLoad(old,9,day,i)
+    })
+  }
+  return {...state, history:[...state.history,old],block,timers:{},resume:null}
+}

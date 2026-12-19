@@ -1,0 +1,54 @@
+.weeks,.choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:8px;margin:8px 0 22px}
+.weeks {grid-template-columns:repeat(8,1fr)}
+dialog .weeks {grid-template-columns:repeat(4,1fr)}
+.choices {grid-template-columns:repeat(5,1fr)}
+.choices.pain {grid-template-columns:repeat(6,minmax(48px,1fr));gap:6px}
+.pain .green {color:var(--green);background:var(--soft);border-color:var(--soft-edge)}
+.pain .amber {color:var(--warn);background:var(--warn-bg);border-color:#f0d9a8}
+.pain .red {color:var(--danger);background:var(--danger-bg);border-color:#f3c3c8}
+.pain .selected {outline:2px solid currentColor}
+.overview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px;align-items:start}
+.summary,.lift,.warmstep {padding:12px 0;border-bottom:1px solid var(--line)}
+.summary:last-child,.lift:last-child {border:none}
+.summary b {font-size:15px}
+.overview h2 {margin-bottom:10px}
+.overview .line span {display:flex;align-items:center;gap:6px;color:var(--green)}
+.lift {color:var(--green);min-height:78px}
+.lift div {flex:1;color:var(--ink)}
+.stats strong {color:var(--green);display:block;font-size:44px;letter-spacing:-1px;animation:tick .3s}
+.stats strong small {display:inline;font-size:20px}
+.stats .pair>div {border-radius:12px;background:var(--inset);padding:12px;font-size:13px;color:var(--muted)}
+.stats b {display:block;color:var(--ink);font-size:24px}
+.scroll {overflow:auto}
+.planned table {border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+.planned td,.planned th {text-align:left;padding:9px 6px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.planned th {color:var(--green)}
+.scroll svg {width:100%}
+.scroll text {fill:var(--muted);font-size:10px;text-anchor:middle}
+.road {margin:14px 0 18px}
+.roadbar {position:relative;height:12px;border-radius:8px;background:var(--track)}
+.roadbar i {position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--green);animation:grow .6s ease-out}
+.roadbar span {position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--card);box-shadow:0 0 0 1px var(--edge)}
+.road .line {justify-content:space-between;margin-top:10px}
+.road .line small {margin:0}
+@keyframes grow {from {width:0}}
+.track .line {min-height:48px;position:relative}
+.track .line:before {content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--line)}
+.track i {position:relative;display:grid;place-content:center;width:20px;height:20px;border:2px solid #c3cfcc;background:var(--card);border-radius:50%;flex:none}
+.track .hit i {background:var(--green);color:var(--on);border:none}
+.track .hit {color:var(--green)}
+.track button {overflow-wrap:anywhere;text-align:left}
+.warmring .ring {margin:10px auto 20px;width:116px}
+.bar {display:flex;height:120px;align-items:center;justify-content:center;position:relative}
+.bar:before {content:"";position:absolute;height:10px;background:linear-gradient(#b4c0c8,#e9eef1,#93a1ab);width:100%;border-radius:3px}
+.bar div {display:flex;width:34%;gap:2px;align-items:center}
+.bar div:first-child {transform:rotate(180deg)}
+.bar span {width:24%}
+.bar i {position:relative;width:16px;border-radius:4px;box-shadow:inset -4px 0 #0002;animation:slide .3s both}
+@keyframes slide {from {opacity:0;transform:translateX(30px)}to {opacity:1;transform:none}}
+@media(max-width:740px) {
+  .planned table {font-size:12px}
+  .planned td,.planned th {padding:9px 3px}
+  .overview {grid-template-columns:1fr}
+  .weeks {grid-template-columns:repeat(4,1fr)}
+}

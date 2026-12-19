@@ -1,0 +1,61 @@
+# Strength Block
+
+A personal, offline-capable workout log for the eight-week program in
+[the program guide](docs/program-guide.txt). It uses plain HTML, CSS and
+JavaScript modules. There are no dependencies, build tools or external services.
+
+## Run
+
+From this folder, run `npm start` and open `http://localhost:8000/` (set `PORT`
+to use another port). Any static host that serves JavaScript modules works,
+including at a sub-path such as `/strength-block/`. Opening index.html directly
+from disk won't load the modules. Avoid `python3 -m http.server`: it drops some
+of the app's parallel file requests, which leaves the first load blank.
+
+To install on a phone, serve the folder over HTTPS. Open the URL once online,
+then choose **Share → Add to Home Screen** in Safari on iPhone or **Add to
+Home Screen / Install app** from the Chrome menu on Android. Reopen from the
+icon and check offline access before going to the gym. Service workers require
+HTTPS or a localhost development origin.
+
+The app opens from its offline copy first. Each launch downloads the latest
+files in the background and the following launch switches to them, so after
+publishing a change, open the app twice to see it. Add any new file to the
+`shell` list in `sw.js`; a test fails if one is missing.
+
+## Use
+
+- The first block starts on the current week's Monday. Adjust this in Settings.
+  Today opens the current day or resumes a workout edited today. Tap the active
+  Today tab to return to the calendar day. Program opens any week or session.
+- Tap a weight for direct entry and barbell plates. The check button records a
+  set and starts the shortest prescribed rest interval by default. The timer
+  presets can replace that interval. Phone sleep can delay sound and vibration.
+  The elapsed time is recalculated when the app wakes.
+- Log the top-set RPE on the three main lifts and the highest working RPE on
+  other lifts. Record elbow pain before training and at its peak for each lift.
+  Return the next morning for the baseline check. Gate sessions need a before
+  score and a next-morning score to pass. Bench rows advance independently.
+- In Settings, rollover becomes available after week 8 or when its Saturday
+  session is completed. The next block starts on the next Monday, including
+  today if already Monday. Finish any delayed bench rows before rolling over
+  if you want their results in the new plan.
+
+## Data and backups
+
+Edits are saved immediately in this browser's local storage under
+`strength-block.v1`. The app keeps archived blocks in that same record. An
+unreadable record is copied to `strength-block.v1.unreadable` before recovery.
+Storage belongs to the browser and origin. Clearing it, changing device or
+switching between a browser and a standalone app can leave you without your log.
+**Export Backup (JSON)** regularly from Settings and keep a separate copy.
+Import validates the file and asks for confirmation before replacing local data.
+
+## Source and tests
+
+- `js/logic/data.js` holds the schedule, cues, original loads and warm-up.
+  `program.js`, `gate.js` and `progression.js` rebuild the prescription from
+  the log. `scores.js` contains the coefficients and editable record split.
+- `js/main.js`, `js/store.js`, `js/ui/` and `css/` handle the browser interface.
+- Run `node --test` or `npm test` with Node 25. No install step is needed.
+  Run `node scripts/make-icons.mjs` to regenerate the SVG and three PNG icons.
