@@ -25,7 +25,8 @@ publishing a change, open the app twice to see it. Add any new file to the
 
 ## Use
 
-- The first block starts on the current week's Monday. Adjust this in Settings.
+- The first block starts on the next Monday, or today if today is a Monday.
+  Adjust this in Settings → Block starts.
   Today opens the current day or resumes a workout edited today. Tap the active
   Today tab to return to the calendar day. Program opens any week or session.
 - Tap a weight for direct entry and barbell plates. The check button records a

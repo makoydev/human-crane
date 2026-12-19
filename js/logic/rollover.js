@@ -4,11 +4,14 @@ import { roundTo2p5 } from './rounding.js'
 import { scores } from './scores.js'
 import { monday, shift } from './calendar.js'
 
+// A block starts on the next Monday, or today if today is a Monday, so week 1
+// is never already half over when the app is first opened.
+export const nextMonday = date => monday(shift(date,6))
 export function fresh(date) {
   return {
     schemaVersion:1, history:[], milestones:[], celebrated:['fixed470'], timers:{},
     settings:{bw:77, sex:'men', sound:true, vibrate:true, auto:true},
-    block:{number:1, weeks:8, start:monday(date), sessions:{}, plans:structuredClone(plans), maxes:{...maxes}, starts:{...starts}}
+    block:{number:1, weeks:8, start:nextMonday(date), sessions:{}, plans:structuredClone(plans), maxes:{...maxes}, starts:{...starts}}
   }
 }
 export function defaults(block) {
@@ -21,7 +24,6 @@ export function defaults(block) {
 export function rollover(state, newMax, date) {
   const old = state.block
   const block = fresh(date).block
-  block.start = monday(shift(date,6))
   block.number = old.number+1
   block.maxes = {...newMax}
   block.plans = {}

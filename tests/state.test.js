@@ -68,8 +68,12 @@ test('rollover scales from original maxes, carries starter loads, archives and c
   assert.deepEqual(r.timers,{})
   assert.deepEqual(importJSON(exportJSON(r,date)).state,r)
 })
-test('local calendar picks today, tracks next morning and unlocks rollover after week 8',()=>{
-  const s=act(start(),'1-5',{type:'check'})
+test('a block starts next Monday; calendar picks today, tracks next morning and unlocks rollover after week 8',()=>{
+  assert.equal(start().block.start,'2026-12-21')
+  assert.equal(fresh('2026-12-21').block.start,'2026-12-21')
+  assert.equal(todayKey(start().block,date),'1-0')
+  let s=act(start(),'1-0',{type:'start',value:'2026-12-14'})
+  s=act(s,'1-5',{type:'check'})
   assert.equal(todayKey(s.block,date),'1-5')
   assert.equal(dateFor(s.block,'2-0'),'2026-12-21')
   assert.equal(canRoll(s.block,date),false)
