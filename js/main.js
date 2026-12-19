@@ -11,7 +11,16 @@ import { importJSON, exportJSON } from './logic/backup.js'
 import { lifts } from './logic/data.js'
 import { today } from './ui/workout.js'
 import { weeks, program, dashboard, settings } from './ui/views.js'
-import { sheet, choices, plateInfo, warmSheet, goalSheet, rollSheet, numeric } from './ui/sheets.js'
+import {
+  sheet,
+  choices,
+  plateInfo,
+  warmSheet,
+  howSheet,
+  goalSheet,
+  rollSheet,
+  numeric,
+} from './ui/sheets.js'
 import { header, footer } from './ui/dock.js'
 import { toast, signal, unlockAudio } from './ui/feedback.js'
 import { button, esc, cap } from './ui/shared.js'
@@ -23,6 +32,8 @@ const localDate = () => {
   return new Date(time.getTime() - time.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 const db = store(localDate())
+// Animated demos hold still for people who have asked their device to reduce motion.
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // View state. None of this is saved; only db.state is.
 let lastDate = localDate() // to notice midnight passing while the app is open
@@ -123,7 +134,7 @@ function replace(state) {
 }
 function warmView() {
   const timer = db.state.timers.warm
-  show(warmSheet(timer?.key === key ? timer : null, Date.now()), 'warm')
+  show(warmSheet(timer?.key === key ? timer : null, Date.now(), still()), 'warm')
 }
 
 function edit(type, index, i) {
@@ -362,6 +373,8 @@ function handle(action) {
       break
     case 'warmDetails':
       return warmView()
+    case 'how':
+      return show(howSheet(ex, still()))
     case 'warm':
       change({ type: 'warm', value: a })
       if (db.state.timers.warm) warmView()

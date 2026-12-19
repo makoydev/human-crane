@@ -261,7 +261,9 @@ function detail(ex, w) {
   const held = `<div class="notice"><b>Held due to high RPE</b><p>${ex.held}</p></div>`
   const backTired = ex.id === 'rdl' && isPeakWeek(w.week) && !w.session.taper
   const repsFirst = accessory && !ex.easy && !slot.swap && ex.range.length > 1
+  const how = button('how ' + ex.index, icon('play', 14) + ' See how to do it', 'plain how')
   return `<div class="body">
+    ${how}
     ${when(ex.held, held)}
     ${when(isTest, testNotice(ex, w))}
     ${when(backTired, toggle('session tired', 'Lower back tired from Thu?', w.session.tired))}

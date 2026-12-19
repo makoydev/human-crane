@@ -29,6 +29,9 @@ publishing a change, open the app twice to see it. Add any new file to the
   Adjust this in Settings → Block starts.
   Today opens the current day or resumes a workout edited today. Tap the active
   Today tab to return to the calendar day. Program opens any week or session.
+- Tap **See how to do it** in an exercise for an animated demo, the key steps and
+  a link to real videos. Warm-up steps show the same figures. The demos are drawn
+  by the app, so they work offline; the video links need a connection.
 - Tap a weight for direct entry and barbell plates. The check button records a
   set and starts the shortest prescribed rest interval by default. The timer
   presets can replace that interval. Phone sleep can delay sound and vibration.
@@ -57,6 +60,9 @@ Import validates the file and asks for confirmation before replacing local data.
 - `js/logic/data.js` holds the schedule, cues, original loads and warm-up.
   `program.js`, `gate.js` and `progression.js` rebuild the prescription from
   the log. `scores.js` contains the coefficients and editable record split.
+- `js/logic/demos.js` holds the poses for the animated movement demos, and
+  `js/logic/figure.js` turns them into line figures. To adjust one, change its
+  numbers; the picture is 120 × 100 with the floor at y = 94.
 - `js/main.js`, `js/store.js`, `js/ui/` and `css/` handle the browser interface.
 - Run `node --test` or `npm test` with Node 25. No install step is needed.
   Run `node scripts/make-icons.mjs` to regenerate the SVG and three PNG icons.

@@ -22,6 +22,8 @@ const shell = [
     'backup',
     'calendar',
     'data',
+    'demos',
+    'figure',
     'gate',
     'plates',
     'program',
@@ -31,7 +33,7 @@ const shell = [
     'scores',
     'timers',
   ].map(name => './js/logic/' + name + '.js'),
-  ...['dock', 'feedback', 'shared', 'sheets', 'views', 'workout'].map(
+  ...['demo', 'dock', 'feedback', 'shared', 'sheets', 'views', 'workout'].map(
     name => './js/ui/' + name + '.js',
   ),
 ]

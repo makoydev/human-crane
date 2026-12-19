@@ -30,6 +30,7 @@ const paths = {
   edit: 'M4 16L16 4l4 4L8 20H4zM14 6l4 4',
   share: 'M12 15V2M7 7l5-5 5 5M5 11H3v10h18V11h-2',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  external: 'M14 4h6v6M20 4l-9 9M18 13v6H5V6h6',
 }
 const filled = ['play', 'stop']
 export const icon = (name, size = 20) =>
@@ -73,6 +74,14 @@ export const ring = (fraction, content) =>
 export function toggle(action, text, on) {
   const content = `${text}<span class="switch ${on ? 'on' : ''}"></span>`
   return button(action, content, 'toggle', text + (on ? ', on' : ', off'))
+}
+
+// Opens a YouTube search in the browser. Only the movement's name is sent.
+export function videoLink(search, label, cls = '') {
+  const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(search)
+  return `<a class="video ${cls}" href="${url}" target="_blank" rel="noopener noreferrer">
+    ${label} ${icon('external', 16)}
+  </a>`
 }
 
 export const heading = (title, sub) =>

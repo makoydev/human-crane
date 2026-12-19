@@ -1,7 +1,9 @@
 // Bottom-sheet contents shown in the <dialog>: pickers, the plate calculator and forms.
-import { button, icon, esc, ring, cap } from './shared.js'
+import { button, icon, esc, ring, cap, videoLink } from './shared.js'
+import { exerciseFigure, warmupFigure } from './demo.js'
 import { plates } from '../logic/plates.js'
-import { warmup, lifts } from '../logic/data.js'
+import { warmup, lifts, schedule } from '../logic/data.js'
+import { demos, demoId, warmupDemos } from '../logic/demos.js'
 import { seconds, clock } from '../logic/timers.js'
 import { defaults } from '../logic/rollover.js'
 
@@ -64,7 +66,29 @@ export function plateInfo(kg) {
     ${remainder ? closest : ''}`
 }
 
-export function warmSheet(timer, now) {
+const exerciseNames = Object.fromEntries(
+  Object.values(schedule)
+    .flat()
+    .map(exercise => [exercise.id, exercise.name]),
+)
+
+// What the movement in this slot looks like: an animated figure, the key steps and a
+// link to real videos. A swapped slot shows its substitute.
+export function howSheet(ex, still) {
+  const id = demoId(ex.id, ex.slot.swap)
+  const demo = demos[id]
+  const steps = demo.steps.map(step => `<li>${step}</li>`)
+  const search = demo.search ?? exerciseNames[id]
+  return sheet(
+    cap(ex.name),
+    `<div class="stage">${exerciseFigure(id, ex.name, still)}</div>
+    <small class="caption">${demo.view ?? 'Side view'} · ${demo.note}</small>
+    <ol class="steps">${steps.join('')}</ol>
+    ${videoLink(search + ' form', 'Watch real demos on YouTube', 'wide')}`,
+  )
+}
+
+export function warmSheet(timer, now, still) {
   const step = timer?.step ?? 0
   const remaining = timer ? seconds(timer, now) : warmup[0][0]
   const running = !!timer?.end
@@ -75,8 +99,12 @@ export function warmSheet(timer, now) {
   const steps = warmup.map(
     ([duration, title, cue], i) =>
       `<div class="warmstep ${step === i ? 'accent' : ''}">
-        <b>${clock(duration)} · ${title}</b>
-        <p>${cue}</p>
+        ${warmupFigure(i, title, still)}
+        <div>
+          <b>${clock(duration)} · ${title}</b>
+          <p>${cue}</p>
+          ${videoLink(warmupDemos[i].search, 'Watch a video')}
+        </div>
       </div>`,
   )
   const countdown = `<span data-warm>${clock(remaining)}</span>`

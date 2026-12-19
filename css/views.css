@@ -260,3 +260,95 @@ dialog .weeks {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Animated movement demos */
+.figure {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.figure path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.figure .floor {
+  stroke: var(--edge);
+  stroke-width: 1.5;
+}
+.figure .prop,
+.figure .far {
+  stroke: var(--faint);
+  stroke-width: 3;
+}
+.figure .far {
+  stroke-width: 4.5;
+}
+.figure .gear {
+  stroke: var(--green);
+  stroke-width: 3;
+}
+.figure .body {
+  stroke: var(--ink);
+  stroke-width: 4.5;
+}
+.figure .head {
+  fill: var(--ink);
+}
+.stage {
+  background: var(--inset);
+  border-radius: 16px;
+  padding: 8px 28px 0;
+}
+.caption {
+  display: block;
+  text-align: center;
+  margin: 10px 0 4px;
+}
+.steps {
+  margin: 12px 0 16px;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.steps li::marker {
+  color: var(--green);
+  font-weight: 700;
+}
+a.video {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+  text-decoration: none;
+}
+a.video.wide {
+  display: flex;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  color: inherit;
+}
+button.how {
+  min-height: 36px;
+  color: var(--green);
+  justify-content: flex-start;
+}
+.warmstep {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.warmstep .figure {
+  flex: none;
+  width: 92px;
+  background: var(--inset);
+  border-radius: 12px;
+}
+.warmstep p {
+  margin: 4px 0;
+}
