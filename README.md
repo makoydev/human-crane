@@ -60,3 +60,4 @@ Import validates the file and asks for confirmation before replacing local data.
 - `js/main.js`, `js/store.js`, `js/ui/` and `css/` handle the browser interface.
 - Run `node --test` or `npm test` with Node 25. No install step is needed.
   Run `node scripts/make-icons.mjs` to regenerate the SVG and three PNG icons.
+- Code is formatted with Prettier using the settings in `.prettierrc`.

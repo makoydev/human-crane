@@ -1,159 +1,195 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fresh } from '../js/logic/rollover.js'
-import { mainPlan,workout,keys } from '../js/logic/program.js'
-import { lifts,training,waves } from '../js/logic/data.js'
-import { roundTo2p5,backOff,painCut } from '../js/logic/rounding.js'
+import { mainPlan, workout, keys } from '../js/logic/program.js'
+import { lifts, training, waves } from '../js/logic/data.js'
+import { roundTo2p5, backOff, painCut } from '../js/logic/rounding.js'
 import { update } from '../js/logic/actions.js'
 
-const date='2026-12-14'
-const start=()=>fresh(date)
-const act=(s,key,action)=>update(s,key,{index:0,i:0,...action},0,date)
+const date = '2026-12-14'
+const start = () => fresh(date)
+const act = (s, key, action) => update(s, key, { index: 0, i: 0, ...action }, 0, date)
 
-test('guide p5, all rows including printed back-offs, reps and effort',()=>{
-  const table=[
-    [5,7,85,77.5,140,125,140,125],
-    [4,7.5,90,80,147.5,132.5,147.5,132.5],
-    [3,8,95,85,155,140,155,140],
-    [3,6,85,77.5,140,125,140,125],
-    [5,7.5,87.5,80,147.5,132.5,147.5,132.5],
-    [4,8,92.5,82.5,155,140,155,140],
-    [3,8.5,97.5,87.5,162.5,147.5,165,147.5],
-    [1,'9–9.5',[112.5,115],null,[185,190],null,[185,190],null]
+test('guide p5, all rows including printed back-offs, reps and effort', () => {
+  const table = [
+    [5, 7, 85, 77.5, 140, 125, 140, 125],
+    [4, 7.5, 90, 80, 147.5, 132.5, 147.5, 132.5],
+    [3, 8, 95, 85, 155, 140, 155, 140],
+    [3, 6, 85, 77.5, 140, 125, 140, 125],
+    [5, 7.5, 87.5, 80, 147.5, 132.5, 147.5, 132.5],
+    [4, 8, 92.5, 82.5, 155, 140, 155, 140],
+    [3, 8.5, 97.5, 87.5, 162.5, 147.5, 165, 147.5],
+    [1, '9–9.5', [112.5, 115], null, [185, 190], null, [185, 190], null],
   ]
-  assert.deepEqual(waves,['First wave','Build','Peak triple','Deload','Second wave','Build','Peak triple','Taper and test'])
-  table.forEach(([rep,target,...loads],r)=>lifts.forEach((id,i)=>{
-    const p=mainPlan(start().block,id,r+1)
-    assert.deepEqual([p.range[0],p.target,p.testRange,p.back],
-      [rep,target,r===7?loads[2*i]:undefined,loads[2*i+1]])
-    assert.equal(p.weight,r===7?loads[2*i][0]:loads[2*i])
-    assert.equal(p.count,r===7?1:r===3?2:i?3:4)
-  }))
+  assert.deepEqual(waves, [
+    'First wave',
+    'Build',
+    'Peak triple',
+    'Deload',
+    'Second wave',
+    'Build',
+    'Peak triple',
+    'Taper and test',
+  ])
+  table.forEach(([rep, target, ...loads], r) =>
+    lifts.forEach((id, i) => {
+      const p = mainPlan(start().block, id, r + 1)
+      assert.deepEqual(
+        [p.range[0], p.target, p.testRange, p.back],
+        [rep, target, r === 7 ? loads[2 * i] : undefined, loads[2 * i + 1]],
+      )
+      assert.equal(p.weight, r === 7 ? loads[2 * i][0] : loads[2 * i])
+      assert.equal(p.count, r === 7 ? 1 : r === 3 ? 2 : i ? 3 : 4)
+    }),
+  )
 })
 
-test('half steps and grinder relief round ties upward',()=>{
-  assert.equal(roundTo2p5(78.75-1e-12),80)
-  assert.equal(roundTo2p5(146.25),147.5)
-  assert.equal(roundTo2p5(78.74),77.5)
-  assert.equal(backOff(87.5),80)
-  assert.equal(backOff(162.5),147.5)
-  assert.equal(backOff(90),80)
-  assert.equal(backOff(90,true),80)
-  assert.equal(backOff(100,true),87.5)
-  assert.equal(painCut(25,false),23)
-  assert.equal(painCut(25,true),22.5)
+test('half steps and grinder relief round ties upward', () => {
+  assert.equal(roundTo2p5(78.75 - 1e-12), 80)
+  assert.equal(roundTo2p5(146.25), 147.5)
+  assert.equal(roundTo2p5(78.74), 77.5)
+  assert.equal(backOff(87.5), 80)
+  assert.equal(backOff(162.5), 147.5)
+  assert.equal(backOff(90), 80)
+  assert.equal(backOff(90, true), 80)
+  assert.equal(backOff(100, true), 87.5)
+  assert.equal(painCut(25, false), 23)
+  assert.equal(painCut(25, true), 22.5)
 })
-test('week 4 and 8 reduce all 15 slots, including an on-time bench',()=>{
-  let s=start()
-  for(let r=1;r<=8;r++) {
-    const items=training.flatMap(day=>workout(s.block,r+'-'+day).items)
-    assert.equal(items.length,15)
-    if(r===4||r===8) {
-      const accessories=items.filter(ex=>!ex.main)
-      assert.deepEqual(accessories.map(ex=>ex.range[0]),[8,15,10,8,8,10,5,10,12,5,8,8])
-      assert.ok(accessories.every(ex=>ex.easy && ex.count===2 && ex.target==='Easy'))
-      for(const ex of items.filter(ex=>ex.main)) {
-        assert.deepEqual(ex.sets.map(x=>x.reps),r===4?[3,5]:[1])
-        assert.equal(ex.target,r===4?6:'9–9.5')
+test('week 4 and 8 reduce all 15 slots, including an on-time bench', () => {
+  let s = start()
+  for (let r = 1; r <= 8; r++) {
+    const items = training.flatMap(day => workout(s.block, r + '-' + day).items)
+    assert.equal(items.length, 15)
+    if (r === 4 || r === 8) {
+      const accessories = items.filter(ex => !ex.main)
+      assert.deepEqual(
+        accessories.map(ex => ex.range[0]),
+        [8, 15, 10, 8, 8, 10, 5, 10, 12, 5, 8, 8],
+      )
+      assert.ok(accessories.every(ex => ex.easy && ex.count === 2 && ex.target === 'Easy'))
+      for (const ex of items.filter(ex => ex.main)) {
+        assert.deepEqual(
+          ex.sets.map(x => x.reps),
+          r === 4 ? [3, 5] : [1],
+        )
+        assert.equal(ex.target, r === 4 ? 6 : '9–9.5')
       }
     }
-    s=act(s,r+'-0',{type:'check'})
+    s = act(s, r + '-0', { type: 'check' })
   }
-  assert.equal(keys(s.block).length,40)
+  assert.equal(keys(s.block).length, 40)
 })
 
-test('manual edits, top weight changes, grinder relief, completed work and undo cut',()=>{
-  let s=start()
-  const key='1-0', edit=(i,value)=>s=act(s,key,{type:'edit',field:'kg',i,value})
-  const weights=()=>workout(s.block,key).items[0].sets.map(set=>set.kg)
-  edit(1,72.5)
-  assert.deepEqual(weights(),[85,72.5,77.5,77.5])
-  edit(0,100)
-  assert.deepEqual(weights(),[100,90,90,90])
-  s=act(s,key,{type:'check'})
-  s=act(s,key,{type:'slot',field:'relief',value:true})
-  assert.deepEqual(weights(),[100,87.5,87.5,87.5])
-  s=act(s,key,{type:'slot',field:'relief',value:false})
-  edit(1,85)
-  s=act(s,key,{type:'cut'})
-  assert.deepEqual(weights(),[100,77.5,80,80])
-  s=act(s,key,{type:'cut'})
-  assert.deepEqual(weights(),[100,85,90,90])
+test('manual edits, top weight changes, grinder relief, completed work and undo cut', () => {
+  let s = start()
+  const key = '1-0',
+    edit = (i, value) => (s = act(s, key, { type: 'edit', field: 'kg', i, value }))
+  const weights = () => workout(s.block, key).items[0].sets.map(set => set.kg)
+  edit(1, 72.5)
+  assert.deepEqual(weights(), [85, 72.5, 77.5, 77.5])
+  edit(0, 100)
+  assert.deepEqual(weights(), [100, 90, 90, 90])
+  s = act(s, key, { type: 'check' })
+  s = act(s, key, { type: 'slot', field: 'relief', value: true })
+  assert.deepEqual(weights(), [100, 87.5, 87.5, 87.5])
+  s = act(s, key, { type: 'slot', field: 'relief', value: false })
+  edit(1, 85)
+  s = act(s, key, { type: 'cut' })
+  assert.deepEqual(weights(), [100, 77.5, 80, 80])
+  s = act(s, key, { type: 'cut' })
+  assert.deepEqual(weights(), [100, 85, 90, 90])
 })
-test('RDL fatigue and reversible Saturday mini-taper',()=>{
-  for(const r of [3,7]) {
-    const key=r+'-5'
-    let s=start()
-    const sets=()=>workout(s.block,key).items.map(x=>x.count)
-    assert.deepEqual(sets(),[4,3,3])
-    s=act(s,key,{type:'session',field:'tired',value:true})
-    assert.deepEqual(sets(),[4,2,3])
-    if(r===7){
-      s=act(s,key,{type:'session',field:'taper',value:true})
-      assert.deepEqual(sets(),[2,2,2])
-      assert.ok(workout(s.block,key).items.every(x=>x.easy))
-      s=act(s,key,{type:'session',field:'taper',value:false})
-      assert.deepEqual(sets(),[4,2,3])
+test('RDL fatigue and reversible Saturday mini-taper', () => {
+  for (const r of [3, 7]) {
+    const key = r + '-5'
+    let s = start()
+    const sets = () => workout(s.block, key).items.map(x => x.count)
+    assert.deepEqual(sets(), [4, 3, 3])
+    s = act(s, key, { type: 'session', field: 'tired', value: true })
+    assert.deepEqual(sets(), [4, 2, 3])
+    if (r === 7) {
+      s = act(s, key, { type: 'session', field: 'taper', value: true })
+      assert.deepEqual(sets(), [2, 2, 2])
+      assert.ok(workout(s.block, key).items.every(x => x.easy))
+      s = act(s, key, { type: 'session', field: 'taper', value: false })
+      assert.deepEqual(sets(), [4, 2, 3])
     }
   }
 })
-test('accessories carry last logged loads and suggest increases only after meeting targets',()=>{
-  let s=start()
-  assert.deepEqual(workout(s.block,'1-5').items.map(ex=>ex.weight),[115,110,28])
-  const key='1-0'
-  s=act(s,key,{type:'edit',field:'kg',index:1,value:55})
-  for(let i=0;i<4;i++){
-    s=act(s,key,{type:'edit',field:'reps',index:1,i,value:10})
-    s=act(s,key,{type:'check',index:1,i})
+test('accessories carry last logged loads and suggest increases only after meeting targets', () => {
+  let s = start()
+  assert.deepEqual(
+    workout(s.block, '1-5').items.map(ex => ex.weight),
+    [115, 110, 28],
+  )
+  const key = '1-0'
+  s = act(s, key, { type: 'edit', field: 'kg', index: 1, value: 55 })
+  for (let i = 0; i < 4; i++) {
+    s = act(s, key, { type: 'edit', field: 'reps', index: 1, i, value: 10 })
+    s = act(s, key, { type: 'check', index: 1, i })
   }
-  s=act(s,key,{type:'slot',field:'rpe',index:1,value:8})
-  assert.equal(workout(s.block,key).items[1].increase,true)
-  assert.deepEqual(workout(s.block,'2-0').items[1].sets.map(x=>x.kg),[55,55,55,55])
-  s=act(s,key,{type:'slot',field:'peak',index:1,value:4})
-  assert.equal(workout(s.block,key).items[1].increase,false)
-  assert.equal(workout(s.block,key).items[0].gate,true)
+  s = act(s, key, { type: 'slot', field: 'rpe', index: 1, value: 8 })
+  assert.equal(workout(s.block, key).items[1].increase, true)
+  assert.deepEqual(
+    workout(s.block, '2-0').items[1].sets.map(x => x.kg),
+    [55, 55, 55, 55],
+  )
+  s = act(s, key, { type: 'slot', field: 'peak', index: 1, value: 4 })
+  assert.equal(workout(s.block, key).items[1].increase, false)
+  assert.equal(workout(s.block, key).items[0].gate, true)
 })
 
-test('pain trigger replaces work in place, preserves completed sets and cuts the remainder',()=>{
-  let s=start()
-  const key='1-0'
-  s=act(s,key,{type:'check'})
-  s=act(s,key,{type:'slot',field:'peak',value:5})
-  assert.equal(workout(s.block,key).items[0].count,3)
-  s=act(s,key,{type:'cut'})
-  assert.deepEqual(workout(s.block,key).items[0].sets.map(x=>x.kg),[85,70,70])
-  s=act(s,key,{type:'slot',field:'peak',value:7})
-  s=act(s,key,{type:'swap'})
-  const w=workout(s.block,key)
-  assert.equal(w.items.length,3)
-  assert.equal(w.items[0].db,true)
-  assert.equal(w.items[0].sets[0].done,true)
-  assert.equal(w.items[0].sets[1].kg,null)
-  s=act(s,key,{type:'slot',field:'skip',value:true})
-  assert.equal(workout(s.block,key).items[0].complete,true)
+test('pain trigger replaces work in place, preserves completed sets and cuts the remainder', () => {
+  let s = start()
+  const key = '1-0'
+  s = act(s, key, { type: 'check' })
+  s = act(s, key, { type: 'slot', field: 'peak', value: 5 })
+  assert.equal(workout(s.block, key).items[0].count, 3)
+  s = act(s, key, { type: 'cut' })
+  assert.deepEqual(
+    workout(s.block, key).items[0].sets.map(x => x.kg),
+    [85, 70, 70],
+  )
+  s = act(s, key, { type: 'slot', field: 'peak', value: 7 })
+  s = act(s, key, { type: 'swap' })
+  const w = workout(s.block, key)
+  assert.equal(w.items.length, 3)
+  assert.equal(w.items[0].db, true)
+  assert.equal(w.items[0].sets[0].done, true)
+  assert.equal(w.items[0].sets[1].kg, null)
+  s = act(s, key, { type: 'slot', field: 'skip', value: true })
+  assert.equal(workout(s.block, key).items[0].complete, true)
 })
-test('multi-digit edits flow through to untouched accessory sets only',()=>{
-  let s=start()
-  for(const value of [3,32,32.5])s=act(s,'1-0',{type:'edit',index:1,field:'kg',value})
-  assert.deepEqual(workout(s.block,'1-0').items[1].sets.map(x=>x.kg),[32.5,32.5,32.5,32.5])
+test('multi-digit edits flow through to untouched accessory sets only', () => {
+  let s = start()
+  for (const value of [3, 32, 32.5])
+    s = act(s, '1-0', { type: 'edit', index: 1, field: 'kg', value })
+  assert.deepEqual(
+    workout(s.block, '1-0').items[1].sets.map(x => x.kg),
+    [32.5, 32.5, 32.5, 32.5],
+  )
 })
-test('a live gate never offers a fourth set even after an out-of-order check',()=>{
-  const key='1-0'
-  let s=act(start(),key,{type:'check',i:3})
-  s=act(s,key,{type:'slot',field:'peak',value:5})
-  const visible=workout(s.block,key).items[0].sets.filter(set=>!set.omitted)
-  assert.equal(visible.length,3)
-  assert.equal(visible.filter(set=>set.done).length,1)
+test('a live gate never offers a fourth set even after an out-of-order check', () => {
+  const key = '1-0'
+  let s = act(start(), key, { type: 'check', i: 3 })
+  s = act(s, key, { type: 'slot', field: 'peak', value: 5 })
+  const visible = workout(s.block, key).items[0].sets.filter(set => !set.omitted)
+  assert.equal(visible.length, 3)
+  assert.equal(visible.filter(set => set.done).length, 1)
 })
-test('gate does not silently prescribe an unlogged heavy weight, undo restores the prior mode',()=>{
-  const key='1-0'
-  let s=act(start(),key,{type:'edit',field:'kg',value:100})
-  s=act(s,key,{type:'slot',field:'peak',value:4})
-  assert.equal(workout(s.block,key).items[0].sets[0].kg,null)
-  s=act(s,key,{type:'cut'})
-  assert.deepEqual(workout(s.block,key).items[0].sets.map(x=>x.kg),[90,80,80])
-  s=act(s,key,{type:'cut'})
-  assert.equal(workout(s.block,key).items[0].sets[0].kg,null)
-  s=act(s,key,{type:'slot',field:'peak',value:2})
-  assert.equal(workout(s.block,key).items[0].sets[0].kg,100)
+test('gate does not silently prescribe an unlogged heavy weight, undo restores the prior mode', () => {
+  const key = '1-0'
+  let s = act(start(), key, { type: 'edit', field: 'kg', value: 100 })
+  s = act(s, key, { type: 'slot', field: 'peak', value: 4 })
+  assert.equal(workout(s.block, key).items[0].sets[0].kg, null)
+  s = act(s, key, { type: 'cut' })
+  assert.deepEqual(
+    workout(s.block, key).items[0].sets.map(x => x.kg),
+    [90, 80, 80],
+  )
+  s = act(s, key, { type: 'cut' })
+  assert.equal(workout(s.block, key).items[0].sets[0].kg, null)
+  s = act(s, key, { type: 'slot', field: 'peak', value: 2 })
+  assert.equal(workout(s.block, key).items[0].sets[0].kg, 100)
 })
