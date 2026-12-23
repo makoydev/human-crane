@@ -1,6 +1,6 @@
 // The Program, Dashboard and Settings tabs. Every function returns an HTML string.
 import { days, waves, lifts, titles } from '../logic/data.js'
-import { dateFor, canRoll } from '../logic/calendar.js'
+import { dateFor, canRoll, weekdayOf } from '../logic/calendar.js'
 import { countLogged } from '../logic/backup.js'
 import { timeline, peak } from '../logic/gate.js'
 import { workout, keys, mainPlan } from '../logic/program.js'
@@ -61,9 +61,9 @@ function exerciseSummary(ex, history) {
   </div>`
 }
 
-function sessionCard(w, history) {
+function sessionCard(block, w, history) {
   const { day, info, session, week } = w
-  const title = `${days[day]} · ${week > 8 ? 'Bench catch-up' : titles[day]}`
+  const title = `${days[weekdayOf(block, w.key)]} · ${week > 8 ? 'Bench catch-up' : titles[day]}`
   const open = `<h3>${title}</h3>${icon(w.complete ? 'check' : 'right')}`
   const benchState =
     info.mode === 'gate' ? `Gate · ${info.clean}/2` : 'Bench week ' + Math.min(info.row, 8)
@@ -83,6 +83,7 @@ export function program(block, week, history = false) {
   const last = bench.at(-1)
   const sessions = keys(block)
     .filter(key => key.startsWith(week + '-'))
+    .sort((a, b) => weekdayOf(block, a) - weekdayOf(block, b))
     .map(key => workout(block, key, bench))
   const title = history ? 'Block ' + block.number : 'Program'
   const subtitle = history ? 'History · Read only' : `Block ${block.number} · ${block.weeks} weeks`
@@ -97,7 +98,7 @@ export function program(block, week, history = false) {
       <p>${range} · ${sessions.length} sessions</p>
       ${plannedTable(block)}
     </div>
-    <div class="overview">${sessions.map(w => sessionCard(w, history)).join('')}</div>
+    <div class="overview">${sessions.map(w => sessionCard(block, w, history)).join('')}</div>
     ${when(canExtend, button('extra', 'Add bench catch-up week', 'wide'))}`
 }
 

@@ -2,7 +2,10 @@
 import { button, icon, esc, ring, cap, count, videoLink } from './shared.js'
 import { exerciseFigure, warmupFigure } from './demo.js'
 import { plates } from '../logic/plates.js'
-import { warmup, lifts, schedule } from '../logic/data.js'
+import { warmup, lifts, schedule, replaced, days, titles } from '../logic/data.js'
+import { weekOrder, pushSessions } from '../logic/calendar.js'
+import { slotList } from '../logic/program.js'
+import { logged } from '../logic/gate.js'
 import { demos, demoId, warmupDemos } from '../logic/demos.js'
 import { seconds, clock } from '../logic/timers.js'
 import { defaults } from '../logic/rollover.js'
@@ -67,10 +70,46 @@ export function plateInfo(kg) {
     ${remainder ? closest : ''}`
 }
 
+// Rearrange the week around the session on screen. Days with logged sets stay put.
+export function moveSheet(block, w) {
+  const { week, day } = w
+  const order = weekOrder(block, week)
+  const from = order.indexOf(day)
+  const isLogged = other => !!block.sessions[week + '-' + other]?.slots.some(logged)
+  const title = other => (slotList(week, other).length ? titles[other] : 'Rest day')
+  const pushed = pushSessions(block, week, day)
+  // Everything that would change place, apart from the session on screen.
+  const blocked = pushed?.some((other, i) => other !== day && order[i] !== other && isLogged(other))
+  const push =
+    pushed && !blocked
+      ? `<p><b>Need a rest day on ${days[from]}?</b> This session and the later ones each move a
+          day later.</p>
+        ${button('push', 'Rest on ' + days[from] + ' and push the week back', 'wide primary')}`
+      : ''
+  const choices = order.map((other, weekday) => {
+    if (other === day) return ''
+    const note = isLogged(other) ? ' · logged' : slotList(week, other).length ? ' · swap' : ''
+    const text = `<b>${days[weekday]}</b><span>${title(other)}${note}</span>`
+    return isLogged(other)
+      ? `<div class="line dayoption">${text}</div>`
+      : button('move ' + weekday, text, 'line plain dayoption')
+  })
+  const moved = order.some((other, i) => other !== i)
+  return sheet(
+    'Change training days',
+    `${push}
+    <p><b>Or move only ${titles[day].toLowerCase()}</b>, now on ${days[from]}, to:</p>
+    ${choices.join('')}
+    <small>Aim for a day between squats, deadlifts and the squat and hinge session. This changes
+      week ${week} only.</small>
+    ${moved ? button('unmove', 'Put week ' + week + ' back to normal', 'wide') : ''}`,
+  )
+}
+
 const exerciseNames = Object.fromEntries(
-  Object.values(schedule)
-    .flat()
-    .map(exercise => [exercise.id, exercise.name]),
+  [...Object.values(schedule).flat(), ...Object.values(replaced).flatMap(Object.values)].map(
+    exercise => [exercise.id, exercise.name],
+  ),
 )
 
 // What the movement in this slot looks like: an animated figure, the key steps and a
