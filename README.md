@@ -45,6 +45,10 @@ publishing a change, open the app twice to see it. Add any new file to the
   today if already Monday. Finish any delayed bench rows before rolling over
   if you want their results in the new plan.
 
+The squat and deadlift loads are heavier than the printed guide's. They are based on
+maxes of 182.5 kg and 190 kg instead of 180 kg. A block already in progress moves to
+them when the app loads, and its logged sets are kept. Bench follows the guide.
+
 ## Data and backups
 
 Edits are saved immediately in this browser's local storage under

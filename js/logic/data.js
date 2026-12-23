@@ -1,7 +1,14 @@
 export const lifts = ['bench', 'squat', 'deadlift']
-export const maxes = { bench: 110, squat: 180, deadlift: 180 }
+export const maxes = { bench: 110, squat: 182.5, deadlift: 190 }
 export const plans = {
   bench: [85, 90, 95, 85, 87.5, 92.5, 97.5, [112.5, 115]],
+  squat: [142.5, 150, 157.5, 142.5, 150, 157.5, 165, [187.5, 192.5]],
+  deadlift: [147.5, 155, 162.5, 145, 152.5, 160, 170, [190, 195]],
+}
+// The printed guide's loads, built on 180 kg maxes. A saved block still using them
+// is moved to the plans above when it is loaded (see upgradeLoads in backup.js).
+export const guideMax = 180
+export const guidePlans = {
   squat: [140, 147.5, 155, 140, 147.5, 155, 162.5, [185, 190]],
   deadlift: [140, 147.5, 155, 140, 147.5, 155, 165, [185, 190]],
 }

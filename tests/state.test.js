@@ -8,6 +8,7 @@ import { plates } from '../js/logic/plates.js'
 import { dateFor, todayKey, canRoll, pending } from '../js/logic/calendar.js'
 import { tick, seconds } from '../js/logic/timers.js'
 import { workout } from '../js/logic/program.js'
+import { plans, maxes, guidePlans } from '../js/logic/data.js'
 import { load, backupKey, key } from '../js/store.js'
 
 const date = '2026-12-19'
@@ -28,12 +29,12 @@ test('Brzycki with RIR and both clamps, sex-specific scoring and record', () => 
   assert.equal(e1rm(100, 25, 6), 144)
   assert.equal(recordTotal, 928.5)
   const { total } = scores(start().block)
-  assert.equal(total, 470)
+  assert.equal(total, 482.5)
   for (const [sex, dots, gl] of [
     ['men', 331.655, 67.598],
     ['women', 451.522, 92.101],
   ]) {
-    const p = points(total, 77, sex)
+    const p = points(470, 77, sex)
     assert.ok(Math.abs(p.dots - dots) < 0.001 && Math.abs(p.gl - gl) < 0.001)
   }
 })
@@ -46,7 +47,7 @@ test('single PR, latest estimate, block total and celebration only once', () => 
   const { total, results } = scores(s.block)
   assert.equal(results.squat.tested, 215)
   assert.equal(results.squat.latest, e1rm(215, 1, 9))
-  assert.equal(total, 290 + results.squat.latest)
+  assert.equal(total, 300 + results.squat.latest)
   assert.deepEqual(rewards(win.state, s, '8-1').messages, [])
 })
 test('rollover scales from original maxes, carries starter loads, archives and clears gate', () => {
@@ -56,7 +57,7 @@ test('rollover scales from original maxes, carries starter loads, archives and c
   s = act(s, '8-5', { type: 'check' })
   s = act(s, '2-3', { type: 'check' })
   s = act(s, '2-3', { type: 'slot', field: 'rpe', value: 8 })
-  assert.deepEqual(defaults(s.block), { bench: 110, squat: 185, deadlift: 180 })
+  assert.deepEqual(defaults(s.block), { bench: 110, squat: 187.5, deadlift: 190 })
   const r = rollover(s, { bench: 120, squat: 190, deadlift: 200 }, '2027-02-08')
   assert.equal(r.block.number, 2)
   assert.equal(r.block.weeks, 8)
@@ -65,7 +66,7 @@ test('rollover scales from original maxes, carries starter loads, archives and c
   assert.equal(r.block.plans.bench[0], 92.5)
   assert.deepEqual(r.block.plans.bench[7], [122.5, 125.0])
   assert.deepEqual(r.block.plans.squat[7], [195, 200])
-  assert.equal(r.block.plans.deadlift[6], 182.5)
+  assert.equal(r.block.plans.deadlift[6], 180)
   assert.deepEqual(r.history, [s.block])
   assert.equal(workout(r.block, '1-0').info.mode, 'row')
   assert.deepEqual(r.timers, {})
@@ -130,4 +131,22 @@ test('timers resume through reload, skip, pause and elapsed background time', ()
   s = tick(s, 250000).state
   assert.deepEqual(s.timers, {})
   assert.equal(s.block.sessions['1-1'].warmDone, true)
+})
+test('a saved block on the guide loads moves to the new ones and keeps its log', () => {
+  const old = start()
+  Object.assign(old.block.plans, structuredClone(guidePlans))
+  Object.assign(old.block.maxes, { squat: 180, deadlift: 180 })
+  let s = act(old, '1-0', { type: 'edit', field: 'kg', value: 90 })
+  s = act(s, '1-0', { type: 'check' })
+  s = act(s, '1-0', { type: 'slot', field: 'rpe', value: 9 })
+  s = act(s, '1-0', { type: 'slot', field: 'peak', value: 2 })
+  const sessions = structuredClone(s.block.sessions)
+  const moved = migrate(structuredClone(s)).block
+  assert.deepEqual([moved.plans, moved.maxes, moved.sessions], [plans, maxes, sessions])
+  assert.equal(workout(moved, '1-3').items[0].weight, 147.5)
+  assert.equal(workout(moved, '2-0').items[0].weight, 90)
+  const custom = structuredClone(s)
+  custom.block.plans.deadlift[0] = 150
+  assert.equal(migrate(custom).block.plans.deadlift[0], 150)
+  assert.equal(custom.block.maxes.deadlift, 180)
 })

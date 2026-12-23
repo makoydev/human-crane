@@ -1,4 +1,4 @@
-import { lifts, starts } from './data.js'
+import { lifts, starts, plans, maxes, guideMax, guidePlans } from './data.js'
 import { slotList } from './program.js'
 import { monday } from './calendar.js'
 import { logged } from './gate.js'
@@ -87,6 +87,15 @@ function validateBlock(b) {
     s.slots.forEach(validateSlot)
   }
 }
+// Move a current block off the printed guide's squat and deadlift loads. Logged sets
+// keep their own weights, and plans changed by a rollover never match, so are kept.
+function upgradeLoads(block) {
+  for (const [id, old] of Object.entries(guidePlans)) {
+    if (JSON.stringify(block.plans[id]) !== JSON.stringify(old)) continue
+    block.plans[id] = structuredClone(plans[id])
+    if (block.maxes[id] === guideMax) block.maxes[id] = maxes[id]
+  }
+}
 export function migrate(raw) {
   check(object(raw))
   // Version 1 is the only schema so far. When the shape changes, upgrade older
@@ -130,6 +139,7 @@ export function migrate(raw) {
           Object.hasOwn(raw.block.sessions, t.key),
       )
   }
+  upgradeLoads(raw.block)
   return raw
 }
 export const exportJSON = (state, exported) => JSON.stringify({ ...state, exported }, null, 2)
