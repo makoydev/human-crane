@@ -266,15 +266,53 @@ function lifterCard(settings, block) {
   </div>`
 }
 
-function deviceCard(settings, canShare) {
+const syncText = {
+  busy: 'Syncing…',
+  synced: 'Up to date in the cloud.',
+  waiting: 'Saved on this device. It will sync when Supabase is reachable.',
+  conflict: 'This device and the cloud both have new changes.',
+  error: 'Saved on this device, but not in the cloud.',
+}
+
+// `sync` is { enabled, status, message, email }. The card is hidden until a Supabase
+// project is set in js/config.js.
+function syncCard({ enabled, status, message, email }) {
+  if (!enabled) return ''
+  if (!email)
+    return `<div class="card">
+      <h2>Cloud sync</h2>
+      <p>${
+        status === 'signin'
+          ? 'You’ve been signed out. Your log is still saved on this device.'
+          : 'Sign in to keep your log in the cloud and use it on any device.'
+      }</p>
+      ${button('signin', 'Sign in', 'primary wide')}
+    </div>`
+  return `<div class="card">
+    <h2>Cloud sync</h2>
+    <p>${syncText[status] ?? ''} ${esc(message)}</p>
+    <small>Signed in as ${esc(email)}</small>
+    ${
+      status === 'conflict'
+        ? button('conflict', 'Choose which log to keep', 'primary wide')
+        : button('sync', 'Sync now', 'wide')
+    }
+    ${button('signout', 'Sign out', 'wide')}
+  </div>`
+}
+
+function deviceCard(settings, canShare, synced) {
   return `<div class="card">
     <h2>Timers & feedback</h2>
     ${toggle('toggle auto', 'Auto-start rest timer', settings.auto)}
     ${toggle('toggle sound', 'Sound', settings.sound)}
     ${toggle('toggle vibrate', 'Vibration', settings.vibrate)}
     <h2>Backup</h2>
-    <p>Stored in this browser on this device. Export regularly and before clearing
-      browser data.</p>
+    <p>${
+      synced
+        ? 'Stored on this device and in the cloud. Export a copy now and then too.'
+        : 'Stored in this browser on this device. Export regularly and before clearing browser data.'
+    }</p>
     ${button('export', icon('download') + ' Export Backup (JSON)', 'wide')}
     ${when(canShare, button('share', icon('share') + ' Share backup', 'wide'))}
     ${button('import', 'Import Backup (JSON)', 'wide')}
@@ -311,11 +349,12 @@ const helpCard = `<div class="card">
   ${button('reset', 'Reset all data', 'danger wide')}
 </div>`
 
-export function settings(state, date, canShare) {
+export function settings(state, date, canShare, sync = { enabled: false }) {
   return `${heading('Settings', 'Block ' + state.block.number)}
     <div class="overview">
       ${lifterCard(state.settings, state.block)}
-      ${deviceCard(state.settings, canShare)}
+      ${syncCard(sync)}
+      ${deviceCard(state.settings, canShare, !!sync.email)}
       ${blocksCard(state, date)}
       ${helpCard}
     </div>`

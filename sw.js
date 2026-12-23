@@ -16,7 +16,9 @@ const shell = [
   './css/workout.css',
   './css/views.css',
   './js/main.js',
+  './js/config.js',
   './js/store.js',
+  './js/sync.js',
   ...[
     'actions',
     'backup',

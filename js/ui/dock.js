@@ -8,11 +8,25 @@ const logo = `<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"
 const restPresets = [60, 90, 120, 180, 240, 300]
 const tabs = ['Today', 'Program', 'Dashboard', 'Settings']
 
-export function header(tab, week, date) {
+const saved = {
+  off: 'Saved locally',
+  busy: 'Syncing…',
+  synced: 'Synced',
+  waiting: 'Saved locally · will sync',
+  conflict: 'Choose a copy',
+  signin: 'Sign in to sync',
+  error: 'Sync problem',
+}
+
+export function header(tab, week, date, status = 'off') {
   const weekPicker = button('picker', `${icon('program', 18)} Week ${week}${icon('down', 16)}`)
   return `<div class="brand">${logo}Strength Block</div>
     <div class="line">
-      <span class="saved">${icon('shield', 16)} Saved locally</span>
+      <span class="saved">${icon('shield', 16)} ${
+        ['conflict', 'signin', 'error'].includes(status)
+          ? button('tab Settings', saved[status], 'plain')
+          : saved[status]
+      }</span>
       ${tab === 'Today' ? weekPicker : fmt(date)}
     </div>`
 }

@@ -98,6 +98,9 @@ header {
 .saved svg {
   color: var(--green);
 }
+.saved button {
+  color: var(--warn);
+}
 .unsaved .saved {
   display: none;
 }
@@ -494,7 +497,8 @@ nav button.active:before {
     background: none;
     border: none;
   }
-  .saved {
+  /* No room on a phone, unless syncing needs the user to do something. */
+  .saved:not(:has(button)) {
     display: none;
   }
   h2 {

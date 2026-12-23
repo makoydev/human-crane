@@ -53,11 +53,17 @@ export function store(date) {
     get state() {
       return state
     },
+    storage,
     warning: initial.warning,
     set(value) {
       state = value
       dirty = true
       return save()
+    },
+    // Pick up what another tab saved, so this one doesn't overwrite it.
+    reload() {
+      const saved = load(storage, date)
+      if (!saved.warning) state = saved.state
     },
     save,
   }
