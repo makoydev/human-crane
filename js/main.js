@@ -1,10 +1,12 @@
 // App shell. The whole page is re-rendered from state on every change:
 //   click on [data-act] → handle() → change() → pure update in js/logic → save → render()
 // Nothing here calculates training numbers; that all lives in js/logic.
-import { store } from './store.js'
+import { store, key as storeKey } from './store.js'
+import { createSync } from './sync.js'
+import { supabase } from './config.js'
 import { update, rewards } from './logic/actions.js'
 import { tick, seconds, clock } from './logic/timers.js'
-import { workout } from './logic/program.js'
+import { workout, keys } from './logic/program.js'
 import { todayKey, monday } from './logic/calendar.js'
 import { fresh, rollover } from './logic/rollover.js'
 import { importJSON, exportJSON } from './logic/backup.js'
@@ -19,6 +21,8 @@ import {
   howSheet,
   goalSheet,
   rollSheet,
+  signInSheet,
+  conflictSheet,
   numeric,
 } from './ui/sheets.js'
 import { header, footer } from './ui/dock.js'
@@ -32,6 +36,13 @@ const localDate = () => {
   return new Date(time.getTime() - time.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 const db = store(localDate())
+const cloud = createSync({
+  config: supabase,
+  storage: db.storage,
+  getState: () => db.state,
+  adopt,
+  notify: () => showStatus(),
+})
 // Animated demos hold still for people who have asked their device to reduce motion.
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -52,7 +63,37 @@ let week = +key.split('-')[0] // the week shown on the Program tab
 const current = () => workout(db.state.block, key)
 const unavailable = 'Couldn’t save on this device. Export your backup before closing.'
 function save(state) {
+  const sync = cloud.changed(db.state, state)
   if (!db.set(state)) $('#warning').textContent = unavailable
+  if (sync) syncSoon()
+}
+// Wait for a pause, so a run of taps or a typed note becomes one upload.
+let syncTimer
+function syncSoon() {
+  clearTimeout(syncTimer)
+  syncTimer = setTimeout(cloud.sync, 1500)
+}
+// Replace the device's log with the cloud's. A rest timer running here carries on.
+function adopt(state) {
+  const { rest } = db.state.timers
+  if (!db.set({ ...state, timers: rest ? { rest } : {} })) $('#warning').textContent = unavailable
+  showNewState()
+}
+// Redraw after the log changed from outside this page.
+function showNewState() {
+  archive = null
+  if (!keys(db.state.block).includes(key)) key = todayKey(db.state.block, localDate())
+  week = Math.min(week, db.state.block.weeks)
+  render()
+}
+// The header shows on every tab. Only Settings has more to update, and redrawing the
+// others would interrupt someone typing a note.
+function showStatus() {
+  if (tab === 'Settings') render()
+  else drawHeader()
+}
+function drawHeader() {
+  $('header').innerHTML = header(tab, current().week, localDate(), cloud.status)
 }
 // Apply one action to a session (the one on screen unless `target` says otherwise),
 // save, and celebrate anything it unlocked.
@@ -79,10 +120,10 @@ function render() {
     Today: () => today(state, key, open, date, now),
     Program: () => program(state.block, week),
     Dashboard: () => dashboard(state, date),
-    Settings: () => settings(state, date, !!navigator.share),
+    Settings: () => settings(state, date, !!navigator.share, cloud),
   }
   const content = archive ? program(archive, week, true) : views[tab]()
-  $('header').innerHTML = header(tab, w.week, date)
+  drawHeader()
   $('main').innerHTML = content + '<p class="safety">Stop sharp or rising pain at any score.</p>'
   const show = tab === 'Today' && w.items.length > 0
   $('footer').innerHTML = footer(tab, state.timers.rest, show, now)
@@ -207,7 +248,8 @@ document.addEventListener('change', async event => {
   event.target.value = ''
   try {
     incoming = importJSON(await file.text())
-    confirm('Replace all local data?', incoming.summary, 'replace', 'Confirm replacement')
+    const summary = incoming.summary + (cloud.email ? '. Your cloud log is replaced too.' : '')
+    confirm('Replace all data?', summary, 'replace', 'Confirm replacement')
   } catch (e) {
     show(sheet('Import failed', esc(e.message) + ' Your data is unchanged.'))
   }
@@ -474,6 +516,35 @@ function handle(action) {
     case 'backHistory':
       archive = null
       break
+    case 'signin':
+      return show(signInSheet())
+    case 'signout':
+      if (cloud.pending)
+        return confirm(
+          'Sign out before syncing?',
+          'Your latest changes are only on this device. They stay here after you sign out.',
+          'signoutNow',
+          'Sign out',
+        )
+      cloud.signOut()
+      break
+    case 'signoutNow':
+      close()
+      cloud.signOut()
+      break
+    case 'sync':
+      cloud.sync()
+      break
+    case 'conflict': {
+      const row = cloud.conflict
+      if (!row) break
+      const updated = new Date(row.updated_at).toLocaleString()
+      return show(conflictSheet(db.state, row.state, updated))
+    }
+    case 'keep':
+      close()
+      cloud.resolve(a)
+      break
     case 'export':
     case 'share':
       return backup(cmd === 'share')
@@ -493,7 +564,9 @@ function handle(action) {
     case 'again':
       return confirm(
         'Permanently erase all blocks?',
-        'This cannot be undone.',
+        cloud.email
+          ? 'This also erases your cloud log and every signed-in device. It cannot be undone.'
+          : 'This cannot be undone.',
         'erase',
         'Erase all data',
       )
@@ -509,6 +582,19 @@ document.addEventListener('click', event => {
   if (!btn) return
   if (db.state.settings.sound) unlockAudio()
   handle(btn.dataset.act)
+})
+dialog.addEventListener('submit', async event => {
+  event.preventDefault()
+  const submit = $('#signin button')
+  submit.disabled = true
+  $('#error').textContent = ''
+  try {
+    await cloud.signIn($('#email').value.trim(), $('#password').value)
+    if ($('#signin')) close()
+  } catch (e) {
+    submit.disabled = false
+    if ($('#signin')) $('#error').textContent = e.message
+  }
 })
 dialog.addEventListener('cancel', close)
 dialog.addEventListener('keydown', event => {
@@ -540,8 +626,15 @@ function refresh() {
   }
 }
 window.addEventListener('pagehide', () => db.save())
+window.addEventListener('online', cloud.sync)
+window.addEventListener('storage', event => {
+  if (event.key !== storeKey) return
+  db.reload()
+  showNewState()
+})
 document.addEventListener('visibilitychange', () => {
   db.save()
+  cloud.sync() // send the last changes when leaving, and fetch new ones when coming back
   refresh()
   const date = localDate()
   if (!document.hidden && date !== lastDate && !dialog.open) {
@@ -556,5 +649,7 @@ if (!db.save()) $('#warning').textContent = unavailable
 render()
 refresh()
 setInterval(refresh, 250)
+cloud.sync()
+setInterval(() => cloud.pending && !document.hidden && cloud.sync(), 60000)
 if ('serviceWorker' in navigator)
   navigator.serviceWorker.register('./sw.js').catch(() => toast('Offline mode unavailable'))

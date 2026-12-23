@@ -1,11 +1,12 @@
 // Bottom-sheet contents shown in the <dialog>: pickers, the plate calculator and forms.
-import { button, icon, esc, ring, cap, videoLink } from './shared.js'
+import { button, icon, esc, ring, cap, count, videoLink } from './shared.js'
 import { exerciseFigure, warmupFigure } from './demo.js'
 import { plates } from '../logic/plates.js'
 import { warmup, lifts, schedule } from '../logic/data.js'
 import { demos, demoId, warmupDemos } from '../logic/demos.js'
 import { seconds, clock } from '../logic/timers.js'
 import { defaults } from '../logic/rollover.js'
+import { countLogged } from '../logic/backup.js'
 
 export function sheet(title, body) {
   return `<div class="line sheethead">
@@ -113,6 +114,35 @@ export function warmSheet(timer, now, still) {
     `<div class="warmring">${ring(remaining / warmup[step][0], countdown)}</div>
     <div class="pair">${controls}</div>
     ${steps.join('')}`,
+  )
+}
+
+export const signInSheet = email =>
+  sheet(
+    'Sign in to sync',
+    `<form id="signin">
+      <label>Email
+        <input id="email" type="email" autocomplete="username" value="${esc(email ?? '')}" required>
+      </label>
+      <label>Password
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary wide">Sign in</button>
+    </form>`,
+  )
+
+export function conflictSheet(local, cloud, updated) {
+  const describe = state =>
+    `Block ${state.block.number} · ${count(countLogged(state.block), 'session')} logged`
+  return sheet(
+    'Which log do you want to keep?',
+    `<p>This device and the cloud both have changes the other doesn’t. The one you keep
+      replaces the other everywhere.</p>
+    <p><b>This device</b><br>${describe(local)}</p>
+    <p><b>Cloud</b><br>${describe(cloud)}, saved ${esc(updated)}</p>
+    ${button('keep device', 'Keep this device’s log', 'wide')}
+    ${button('keep cloud', 'Keep the cloud log', 'wide')}
+    ${button('export', icon('download') + ' Export this device’s log first', 'wide')}`,
   )
 }
 

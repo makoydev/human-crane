@@ -2,7 +2,8 @@
 
 A personal, offline-capable workout log for the eight-week program in
 [the program guide](docs/program-guide.txt). It uses plain HTML, CSS and
-JavaScript modules. There are no dependencies, build tools or external services.
+JavaScript modules. There are no dependencies or build tools. The log can
+optionally sync through [Supabase](https://supabase.com).
 
 ## Run
 
@@ -59,6 +60,28 @@ switching between a browser and a standalone app can leave you without your log.
 **Export Backup (JSON)** regularly from Settings and keep a separate copy.
 Import validates the file and asks for confirmation before replacing local data.
 
+## Cloud sync
+
+Sign in under Settings → Cloud sync to keep the log in Supabase and use it on other
+devices. The app still saves on the device first and works offline. It uploads shortly
+after a change, and checks for changes when it opens, returns to the screen or comes back
+online. Running timers stay on their own device.
+
+If two devices both changed the log since they last synced, the app asks which copy to
+keep. The other copy is kept in that browser under `strength-block.v1.replaced`. Resetting
+or importing data while signed in replaces the cloud copy too.
+
+To connect a Supabase project:
+
+1. Run [supabase/schema.sql](supabase/schema.sql) in its SQL Editor.
+2. Under Authentication, turn off new sign-ups, then add a user with an email and password
+   and confirm it automatically. That is the app's sign-in.
+3. Put the project URL and publishable key in `js/config.js`. Both are safe to publish,
+   because the table's rules let each user reach only their own row. Never use a secret key.
+
+Free Supabase projects pause after a period without use. The app keeps working on the
+device meanwhile, and syncs again once the project is resumed from the dashboard.
+
 ## Source and tests
 
 - `js/logic/data.js` holds the schedule, cues, original loads and warm-up.
@@ -67,6 +90,7 @@ Import validates the file and asks for confirmation before replacing local data.
 - `js/logic/demos.js` holds the poses for the animated movement demos, and
   `js/logic/figure.js` turns them into line figures. To adjust one, change its
   numbers; the picture is 120 × 100 with the floor at y = 94.
+- `js/sync.js` keeps the device and Supabase in step.
 - `js/main.js`, `js/store.js`, `js/ui/` and `css/` handle the browser interface.
 - Run `node --test` or `npm test` with Node 25. No install step is needed.
   Run `node scripts/make-icons.mjs` to regenerate the SVG and three PNG icons.
