@@ -107,7 +107,7 @@ export function moveSheet(block, w) {
 }
 
 const exerciseNames = Object.fromEntries(
-  [...Object.values(schedule).flat(), ...Object.values(replaced).flatMap(Object.values)].map(
+  [...Object.values(schedule).flat(), ...Object.values(replaced).flatMap(Object.values).flat()].map(
     exercise => [exercise.id, exercise.name],
   ),
 )
