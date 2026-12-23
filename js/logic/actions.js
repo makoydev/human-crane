@@ -4,6 +4,7 @@ import { startRest, warmTimer, changeWarm } from './timers.js'
 import { scores, milestones } from './scores.js'
 import { timeline } from './gate.js'
 import { lifts } from './data.js'
+import { moveSession, pushSessions, weekOrder } from './calendar.js'
 
 function updateSlot(session, ex, action) {
   if (action.type === 'step') {
@@ -69,6 +70,14 @@ export function update(state, key, action, now, date) {
   else if (type === 'start') {
     block.start = value
     next.resume = null
+  } else if (type === 'move' || type === 'push' || type === 'unmove') {
+    const [week, day] = key.split('-').map(Number)
+    const order = { ...block.order }
+    delete order[week]
+    if (type === 'move') order[week] = moveSession(block, week, day, value)
+    if (type === 'push') order[week] = pushSessions(block, week, day) ?? weekOrder(block, week)
+    block.order = order
+    next.resume = null
   } else if (type === 'max') block.maxes = { ...block.maxes, [field]: value }
   else if (type === 'extra') {
     const last = timeline(block).at(-1)
@@ -93,7 +102,8 @@ export function update(state, key, action, now, date) {
       session.warmDone = !warm
     } else if (type === 'session') session[field] = value
     else {
-      const ex = workout(state.block, key).items.find(item => item.index === index)
+      const ex = workout(state.block, key).items[index]
+      session.slots[index] = structuredClone(ex.slot)
       updateSlot(session, ex, action)
       if (type === 'check' && !ex.sets[action.i].done) {
         session.loggedOn ??= date

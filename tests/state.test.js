@@ -4,6 +4,9 @@ import { fresh, defaults, rollover } from '../js/logic/rollover.js'
 import { migrate, exportJSON, importJSON } from '../js/logic/backup.js'
 import { update, rewards } from '../js/logic/actions.js'
 import { scores, points, e1rm, recordTotal } from '../js/logic/scores.js'
+import { moveSheet } from '../js/ui/sheets.js'
+import { today } from '../js/ui/workout.js'
+import { program } from '../js/ui/views.js'
 import { plates } from '../js/logic/plates.js'
 import { dateFor, todayKey, canRoll, pending } from '../js/logic/calendar.js'
 import { tick, seconds } from '../js/logic/timers.js'
@@ -42,7 +45,7 @@ test('single PR, latest estimate, block total and celebration only once', () => 
   let s = act(start(), '8-1', { type: 'edit', field: 'kg', value: 215 })
   const after = act(s, '8-1', { type: 'check' })
   const win = rewards(s, after, '8-1')
-  assert.deepEqual(win.messages, ['Session complete!', 'New squat PR · 215 kg!', '500 kg reached!'])
+  assert.deepEqual(win.messages, ['New squat PR · 215 kg!', '500 kg reached!'])
   s = act(win.state, '8-1', { type: 'slot', field: 'rpe', value: 9 })
   const { total, results } = scores(s.block)
   assert.equal(results.squat.tested, 215)
@@ -149,4 +152,47 @@ test('a saved block on the guide loads moves to the new ones and keeps its log',
   custom.block.plans.deadlift[0] = 150
   assert.equal(migrate(custom).block.plans.deadlift[0], 150)
   assert.equal(custom.block.maxes.deadlift, 180)
+})
+test('a week can be pushed back a day, rearranged and put back, and only that week changes', () => {
+  const monday = '2026-12-21'
+  const dates = s => ['1-0', '1-1', '1-3', '1-4', '1-5'].map(k => +dateFor(s.block, k).slice(-2))
+  const s = act(act(start(), '1-0', { type: 'check' }), '1-0', { type: 'start', value: monday })
+  assert.deepEqual(dates(s), [21, 22, 24, 25, 26])
+
+  const pushed = act(s, '1-1', { type: 'push' })
+  assert.deepEqual(dates(pushed), [21, 23, 25, 26, 27])
+  assert.equal(todayKey(pushed.block, '2026-12-22'), '1-6')
+  assert.equal(todayKey(pushed.block, '2026-12-23'), '1-1')
+  assert.equal(todayKey(pushed.block, '2026-12-29'), '2-1')
+  assert.deepEqual(pushed.block.sessions, s.block.sessions)
+  assert.deepEqual(importJSON(exportJSON(pushed, date)).state, pushed)
+  // Thursday's rest is used next, then nothing is left to push into.
+  const twice = act(pushed, '1-1', { type: 'push' })
+  assert.deepEqual(dates(twice), [21, 24, 25, 26, 27])
+  assert.deepEqual(dates(act(twice, '1-1', { type: 'push' })), dates(twice))
+
+  // Onto a rest day, then onto another session, which takes its place.
+  const moved = act(s, '1-1', { type: 'move', value: 2 })
+  assert.deepEqual(dates(moved), [21, 23, 24, 25, 26])
+  assert.deepEqual(dates(act(moved, '1-1', { type: 'move', value: 4 })), [21, 25, 24, 23, 26])
+  assert.deepEqual(dates(act(moved, '1-1', { type: 'unmove' })), dates(s))
+
+  const bad = structuredClone(moved)
+  bad.block.order[1] = [0, 0, 1, 2, 3, 4, 5]
+  assert.throws(() => migrate(bad))
+})
+test('the day sheet offers a push and swaps, and keeps logged days in place', () => {
+  let s = act(start(), '1-0', { type: 'check' })
+  const html = key => moveSheet(s.block, workout(s.block, key))
+  assert.match(html('1-1'), /Rest on Tuesday and push the week back/)
+  assert.doesNotMatch(html('1-1'), /data-act="move 0"|data-act="unmove"/)
+  assert.match(html('1-1'), /data-act="move 2"/)
+  s = act(s, '1-4', { type: 'check' })
+  assert.doesNotMatch(html('1-1'), /data-act="push"/)
+  s = act(s, '1-1', { type: 'move', value: 2 })
+  assert.match(html('1-1'), /now on Wednesday[^]*data-act="unmove"/)
+  const page = today(s, '1-1', new Set([0]), date, 0)
+  assert.match(page, /Wednesday, Dec 23/)
+  assert.match(page, /Tuesday Dec 22, rest day/)
+  assert.match(program(s.block, 1), /Wednesday · Heavy low-bar squat/)
 })

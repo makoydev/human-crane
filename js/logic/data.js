@@ -36,9 +36,6 @@ export const titles = [
   'Rest day',
 ]
 export const training = [0, 1, 3, 4, 5]
-// Exercises dropped from the program. They keep their place in the schedule because saved
-// sessions store one slot per scheduled exercise, and only show where sets were logged.
-export const removed = ['leg', 'curl']
 
 function exercise(id, name, sets, range, effort, rest, cue, type = 'machine') {
   return {
@@ -98,22 +95,22 @@ export const schedule = {
       'bar',
     ),
     exercise(
-      'leg',
-      'Leg press',
+      'lateral',
+      'Cable lateral raise',
       3,
-      [10, 15],
+      [12, 20],
       [8, 9],
-      [120, 180],
-      'Use full controlled depth with your pelvis supported and a relaxed grip on the handles.',
+      [60, 90],
+      'Set the pulley low and work one arm at a time. Lead with the elbow, stop at shoulder height and keep the wrist relaxed.',
     ),
     exercise(
-      'curl',
-      'Seated leg curl',
+      'crunch',
+      'Kneeling cable crunch',
       3,
-      [8, 12],
-      [7.5, 8],
-      [90, 120],
-      'Leave at least two reps in reserve before Thursday’s pull. A lying curl works in the same slot if needed.',
+      [10, 15],
+      [8],
+      [60, 90],
+      'Curl your ribs toward your hips and keep the hips still. Hold the rope beside your head without pulling with your arms.',
     ),
   ],
   3: [
@@ -209,6 +206,30 @@ export const schedule = {
       'db',
     ),
   ],
+}
+// Exercises that used to fill a slot, by day and slot index. A session that logged one
+// still shows it. New logs in these slots carry the exercise's `id` to tell them apart.
+export const replaced = {
+  1: {
+    1: exercise(
+      'leg',
+      'Leg press',
+      3,
+      [10, 15],
+      [8, 9],
+      [120, 180],
+      'Use full controlled depth with your pelvis supported and a relaxed grip on the handles.',
+    ),
+    2: exercise(
+      'curl',
+      'Seated leg curl',
+      3,
+      [8, 12],
+      [7.5, 8],
+      [90, 120],
+      'Leave at least two reps in reserve before Thursday’s pull. A lying curl works in the same slot if needed.',
+    ),
+  },
 }
 export const checklist = [
   'J-cups lowered 1 notch',

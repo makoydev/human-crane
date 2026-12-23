@@ -1,7 +1,7 @@
 // The Today tab: hero, week strip, warm-up, bench gate and the three exercise cards.
 // Every function returns an HTML string; main.js handles the clicks via data-act.
 import { days, titles, waves, checklist, warmup } from '../logic/data.js'
-import { dateFor, pending } from '../logic/calendar.js'
+import { dateFor, pending, weekOrder, weekdayOf } from '../logic/calendar.js'
 import { workout, slotList, substitute } from '../logic/program.js'
 import { seconds, clock } from '../logic/timers.js'
 import { peak } from '../logic/gate.js'
@@ -19,13 +19,14 @@ function dayButton(block, week, day, index) {
   const done = !rest && workout(block, key).complete
   const marker = rest ? icon('moon', 14) : done ? icon('check', 16) : '<i></i>'
   const classes = (day === index ? 'selected ' : '') + (rest ? 'off' : '')
-  const label = days[index] + ' ' + fmt(date) + (rest ? ', rest day' : '')
-  const content = `<span>${days[index].slice(0, 3)}</span><b>${+date.slice(-2)}</b>${marker}`
+  const name = days[weekdayOf(block, key)]
+  const label = name + ' ' + fmt(date) + (rest ? ', rest day' : '')
+  const content = `<span>${name.slice(0, 3)}</span><b>${+date.slice(-2)}</b>${marker}`
   return button('go ' + key, content, classes, label)
 }
 
 function weekStrip(block, week, day) {
-  const buttons = days.map((_, index) => dayButton(block, week, day, index))
+  const buttons = weekOrder(block, week).map(index => dayButton(block, week, day, index))
   return `<div class="weekstrip">${buttons.join('')}</div>`
 }
 
@@ -42,6 +43,7 @@ function hero(block, w) {
       <div class="meta">${icon('program', 17)}${date}${when(items.length, counts)}</div>
     </div></div>
     ${weekStrip(block, week, day)}
+    ${when(items.length, button('days', icon('program', 17) + ' Change training days', 'plain movedays'))}
   </section>`
 }
 
@@ -50,9 +52,9 @@ export function reminders(block, date, exclude) {
   return pending(block, date)
     .filter(key => key !== exclude)
     .map(key => {
-      const [week, day] = key.split('-')
+      const week = key.split('-')[0]
       return `<div class="card reminder">
-        <small>Week ${week} · ${days[day]}</small>
+        <small>Week ${week} · ${days[weekdayOf(block, key)]}</small>
         ${checkIn(key, block.sessions[key])}
       </div>`
     })
@@ -266,7 +268,7 @@ function detail(ex, w) {
     ${how}
     ${when(ex.held, held)}
     ${when(isTest, testNotice(ex, w))}
-    ${when(backTired, toggle('session tired', 'Lower back tired from Thu?', w.session.tired))}
+    ${when(backTired, toggle('session tired', 'Lower back tired from deadlifts?', w.session.tired))}
     ${painControls(ex)}
     ${when(repsFirst, '<small>Add reps before load.</small>')}
     ${when(!slot.skip, setTable(ex, isTest))}

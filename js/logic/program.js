@@ -1,10 +1,13 @@
-import { schedule, reps, targets, training, removed } from './data.js'
+import { schedule, reps, targets, training, replaced } from './data.js'
 import { backOff } from './rounding.js'
 import { timeline, logged, peak } from './gate.js'
 import { suggest, effort } from './progression.js'
 
 export const slotList = (week, day) =>
   week > 8 ? (day === 0 ? schedule[0].slice(0, 1) : []) : (schedule[day] ?? [])
+// Whether a slot was logged as the exercise that used to be there.
+const outdated = (day, index, slot) =>
+  !!replaced[day]?.[index] && logged(slot) && slot.id !== schedule[day][index].id
 export const keys = block =>
   Array.from({ length: block.weeks }, (_, i) =>
     (i < 8 ? training : [0]).map(day => i + 1 + '-' + day),
@@ -24,6 +27,7 @@ export function liftHistory(block, day, until = block.weeks + 1, bench = timelin
 export function lastLoad(block, week, day, index) {
   for (let w = week - 1; w > 0; w--) {
     const slot = block.sessions[w + '-' + day]?.slots[index]
+    if (outdated(day, index, slot)) continue
     if (!slot?.swap && logged(slot)) return slot.sets.findLast(s => s.done).kg
   }
   return block.starts[schedule[day][index].id] ?? null
@@ -48,8 +52,13 @@ export function substitute(id) {
   if (id === 'squat') return 'easy high-bar squat'
 }
 
-function buildSlot(block, week, day, index, ex, session, bench) {
-  const slot = session.slots[index] ?? { sets: [] }
+function buildSlot(block, week, day, index, planned, session, bench) {
+  let slot = session.slots[index] ?? { sets: [] }
+  const old = outdated(day, index, slot)
+  const ex = old ? replaced[day][index] : planned
+  // Weights typed for the old exercise but never lifted don't apply to the new one.
+  const tagged = !!replaced[day]?.[index]
+  if (tagged && !old && slot.id !== ex.id) slot = { sets: [], id: ex.id }
   const row = ex.id === 'bench' ? bench[week - 1].row : week
   const gate = ex.id === 'bench' && bench[week - 1].mode === 'gate'
   const finished = ex.id === 'bench' && row > 8 && !gate
@@ -89,7 +98,7 @@ function buildSlot(block, week, day, index, ex, session, bench) {
       target: easy ? 'Easy' : ex.effort.join('–'),
       weight: prior,
     }
-  if (removed.includes(ex.id)) plan.count = slot.sets.filter(set => set.done).length
+  if (old) plan.count = slot.sets.filter(set => set.done).length
   if (slot.swap) plan = { count: plan.count, range: [plan.range[0]], target: 'Easy', weight: null }
   // Completed work survives a shorter prescription, even when logged out of order.
   const length = Math.max(plan.count, slot.sets.findLastIndex(set => set.done) + 1)
@@ -141,13 +150,12 @@ function buildSlot(block, week, day, index, ex, session, bench) {
   }
 }
 
-// `items` can skip a removed exercise, so look one up by its `index`, not its position.
 export function workout(block, key, bench = timeline(block)) {
   const [week, day] = key.split('-').map(Number)
   const session = block.sessions[key] ?? { slots: [] }
-  const items = slotList(week, day)
-    .map((ex, i) => buildSlot(block, week, day, i, ex, session, bench))
-    .filter(ex => !removed.includes(ex.id) || ex.done)
+  const items = slotList(week, day).map((ex, i) =>
+    buildSlot(block, week, day, i, ex, session, bench),
+  )
   const done = items.reduce((n, ex) => n + ex.done, 0)
   const total = items.reduce(
     (n, ex) => n + (ex.slot.skip ? ex.done : Math.max(ex.done, ex.count)),

@@ -1,6 +1,6 @@
 import { lifts, starts, plans, maxes, guideMax, guidePlans } from './data.js'
 import { slotList } from './program.js'
-import { monday } from './calendar.js'
+import { monday, validOrder } from './calendar.js'
 import { logged } from './gate.js'
 
 const number = n => Number.isFinite(n) && n >= 0 && n <= 9999
@@ -17,6 +17,7 @@ function check(condition, message = 'Invalid backup. Check the file and try agai
 function validateSlot(s) {
   check(
     object(s) &&
+      optional(s.id, id) &&
       optional(s.peak, pain) &&
       optional(s.rpe, r => number(r) && r <= 10) &&
       optional(s.decision, x => ['accept', 'dismiss'].includes(x)) &&
@@ -63,6 +64,7 @@ function validateBlock(b) {
     )
   }
   check(Object.keys(starts).every(k => number(b.starts[k])))
+  check(optional(b.order, order => object(order) && Object.values(order).every(validOrder)))
   for (const [key, s] of Object.entries(b.sessions)) {
     const [w, d] = key.split('-').map(Number)
     check(/^[1-9]\d*-[01345]$/.test(key) && w <= b.weeks && (w <= 8 || !d) && object(s))

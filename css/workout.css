@@ -533,3 +533,17 @@ summary::-webkit-details-marker {
     gap: 6px;
   }
 }
+.movedays {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.dayoption {
+  width: 100%;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.dayoption span {
+  color: var(--muted);
+}

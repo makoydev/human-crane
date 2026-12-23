@@ -215,6 +215,53 @@ const leg = {
   ],
 }
 
+const oneArm = { hip: [60, 56], torso: 0, ankle: [55, 94], foot: 270 }
+const otherSide = { ankle: [65, 94], arm: [140, 222] }
+const lateral = {
+  view: 'Seen from the front',
+  front: true,
+  props: 'M106 6V94M106 88H100' + ring([98, 88], 2.5),
+  gear: [
+    { type: 'cable', from: [98, 88] },
+    { type: 'handle', r: 2 },
+  ],
+  poses: [
+    { ...oneArm, arm: [188, 180], other: otherSide, time: { hold: 0.3 } },
+    { ...oneArm, arm: [268, 264], other: otherSide, time: { move: 1, hold: 0.3, back: 2 } },
+  ],
+  note: 'One arm at a time · stop at shoulder height',
+  steps: [
+    'Stand side-on to a low pulley and hold the handle with your far hand.',
+    'Raise your arm out to the side, leading with the elbow.',
+    'Stop at shoulder height, then lower slowly.',
+  ],
+}
+
+const kneeling = { hip: [48, 73], leg: [180, 270], foot: 270 }
+const crunch = {
+  props: 'M106 6V94M106 10H100' + ring([98, 10], 2.5),
+  gear: [
+    { type: 'cable', from: [98, 10] },
+    { type: 'handle', r: 2 },
+  ],
+  poses: [
+    { ...kneeling, torso: 12, head: 20, hand: [66, 42], time: { hold: 0.3 } },
+    {
+      ...kneeling,
+      torso: 72,
+      head: 112,
+      hand: [80, 78],
+      time: { move: 1.2, hold: 0.4, back: 1.6 },
+    },
+  ],
+  note: 'Ribs toward hips · hips stay still',
+  steps: [
+    'Kneel facing a high pulley and hold the rope beside your head.',
+    'Curl your ribs down toward your hips, rounding your upper back.',
+    'Come back up slowly without moving your hips.',
+  ],
+}
+
 const inSeat = { hip: [40, 60], torso: -8, hand: [46, 63], elbow: 'left' }
 const curl = {
   props: 'M33 64.5H58M32 62L28 34M46 64.5V94M36 94H58',
@@ -332,6 +379,8 @@ export const demos = {
   row,
   rope,
   squat,
+  lateral,
+  crunch,
   leg,
   curl,
   deadlift,
