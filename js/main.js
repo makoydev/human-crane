@@ -61,6 +61,7 @@ let key =
     : todayKey(db.state.block, localDate())
 let week = +key.split('-')[0] // the week shown on the Program tab
 const current = () => workout(db.state.block, key)
+const exercise = index => current().items.find(ex => ex.index === index)
 const unavailable = 'Couldn’t save on this device. Export your backup before closing.'
 function save(state) {
   const sync = cloud.changed(db.state, state)
@@ -139,8 +140,7 @@ function go(k) {
   week = current().week
   tab = 'Today'
   archive = null
-  open = new Set([current().items.findIndex(ex => !ex.complete)])
-  if (open.has(-1)) open = new Set([0])
+  open = new Set([current().items.find(ex => !ex.complete)?.index ?? 0])
   window.scrollTo(0, 0)
 }
 function close() {
@@ -179,7 +179,7 @@ function warmView() {
 }
 
 function edit(type, index, i) {
-  const ex = current().items[index]
+  const ex = exercise(index)
   const field = type === 'weight' ? 'kg' : 'reps'
   const value = ex.sets[i][field]
   const bar = type === 'weight' && ex.bar
@@ -216,7 +216,7 @@ document.addEventListener('input', event => {
     change({ ...editor, value: el.valueAsNumber })
     if (editor.bar) $('#plates').innerHTML = plateInfo(el.valueAsNumber)
     if (editor.top)
-      $('#liveBack').textContent = 'Back-offs · ' + current().items[editor.index].back + ' kg'
+      $('#liveBack').textContent = 'Back-offs · ' + exercise(editor.index).back + ' kg'
     render()
   }
 })
@@ -263,7 +263,7 @@ function handle(action) {
   const w = current()
   const index = +a
   const i = +b
-  const ex = w.items[index]
+  const ex = exercise(index)
   const slot = ex?.slot
   const error = text => ($('#error').textContent = text)
   const amount = () => $('#amount').valueAsNumber
@@ -324,7 +324,7 @@ function handle(action) {
       change({ type: 'check', index, i })
       if (!set.done) {
         if (state.settings.vibrate) navigator.vibrate?.(28)
-        if (current().items[index].complete && w.items[index + 1]) open.add(index + 1)
+        if (exercise(index).complete && exercise(index + 1)) open.add(index + 1)
         if (!state.settings.auto && !current().complete)
           toast('Set logged · Rest ' + ex.rest[0] + ' s')
       }

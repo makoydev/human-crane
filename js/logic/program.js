@@ -1,4 +1,4 @@
-import { schedule, reps, targets, training } from './data.js'
+import { schedule, reps, targets, training, removed } from './data.js'
 import { backOff } from './rounding.js'
 import { timeline, logged, peak } from './gate.js'
 import { suggest, effort } from './progression.js'
@@ -31,7 +31,8 @@ export function lastLoad(block, week, day, index) {
 
 export function mainPlan(block, id, row, history = [], relief = false, actual) {
   const info = suggest(block.plans[id], row, history)
-  const count = row === 8 ? 0 : row === 4 ? 1 : id === 'bench' ? 3 : 2
+  const three = id === 'bench' || (id === 'squat' && row > 1)
+  const count = row === 8 ? 0 : row === 4 ? 1 : three ? 3 : 2
   return {
     ...info,
     testRange: info.range,
@@ -88,6 +89,7 @@ function buildSlot(block, week, day, index, ex, session, bench) {
       target: easy ? 'Easy' : ex.effort.join('–'),
       weight: prior,
     }
+  if (removed.includes(ex.id)) plan.count = slot.sets.filter(set => set.done).length
   if (slot.swap) plan = { count: plan.count, range: [plan.range[0]], target: 'Easy', weight: null }
   // Completed work survives a shorter prescription, even when logged out of order.
   const length = Math.max(plan.count, slot.sets.findLastIndex(set => set.done) + 1)
@@ -139,12 +141,13 @@ function buildSlot(block, week, day, index, ex, session, bench) {
   }
 }
 
+// `items` can skip a removed exercise, so look one up by its `index`, not its position.
 export function workout(block, key, bench = timeline(block)) {
   const [week, day] = key.split('-').map(Number)
   const session = block.sessions[key] ?? { slots: [] }
-  const items = slotList(week, day).map((ex, i) =>
-    buildSlot(block, week, day, i, ex, session, bench),
-  )
+  const items = slotList(week, day)
+    .map((ex, i) => buildSlot(block, week, day, i, ex, session, bench))
+    .filter(ex => !removed.includes(ex.id) || ex.done)
   const done = items.reduce((n, ex) => n + ex.done, 0)
   const total = items.reduce(
     (n, ex) => n + (ex.slot.skip ? ex.done : Math.max(ex.done, ex.count)),
