@@ -50,6 +50,9 @@ The squat and deadlift loads are heavier than the printed guide's. They are base
 maxes of 182.5 kg and 190 kg instead of 180 kg. A block already in progress moves to
 them when the app loads, and its logged sets are kept. Bench follows the guide.
 
+Tuesday is low-bar squats only. The guide's leg press and seated leg curl are left out,
+and squats get a third back-off set from week 2, except in the deload and test weeks.
+
 ## Data and backups
 
 Edits are saved immediately in this browser's local storage under

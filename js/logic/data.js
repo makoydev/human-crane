@@ -36,6 +36,9 @@ export const titles = [
   'Rest day',
 ]
 export const training = [0, 1, 3, 4, 5]
+// Exercises dropped from the program. They keep their place in the schedule because saved
+// sessions store one slot per scheduled exercise, and only show where sets were logged.
+export const removed = ['leg', 'curl']
 
 function exercise(id, name, sets, range, effort, rest, cue, type = 'machine') {
   return {

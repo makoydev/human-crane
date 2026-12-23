@@ -93,7 +93,7 @@ export function update(state, key, action, now, date) {
       session.warmDone = !warm
     } else if (type === 'session') session[field] = value
     else {
-      const ex = workout(state.block, key).items[index]
+      const ex = workout(state.block, key).items.find(item => item.index === index)
       updateSlot(session, ex, action)
       if (type === 'check' && !ex.sets[action.i].done) {
         session.loggedOn ??= date

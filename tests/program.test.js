@@ -39,7 +39,7 @@ test('all main-lift rows including printed back-offs, reps and effort', () => {
         [rep, target, r === 7 ? loads[2 * i] : undefined, loads[2 * i + 1]],
       )
       assert.equal(p.weight, r === 7 ? loads[2 * i][0] : loads[2 * i])
-      assert.equal(p.count, r === 7 ? 1 : r === 3 ? 2 : i ? 3 : 4)
+      assert.equal(p.count, r === 7 ? 1 : r === 3 ? 2 : i === 0 || (i === 1 && r > 0) ? 4 : 3)
     }),
   )
 })
@@ -56,16 +56,16 @@ test('half steps and grinder relief round ties upward', () => {
   assert.equal(painCut(25, false), 23)
   assert.equal(painCut(25, true), 22.5)
 })
-test('week 4 and 8 reduce all 15 slots, including an on-time bench', () => {
+test('week 4 and 8 reduce all 13 slots, including an on-time bench', () => {
   let s = start()
   for (let r = 1; r <= 8; r++) {
     const items = training.flatMap(day => workout(s.block, r + '-' + day).items)
-    assert.equal(items.length, 15)
+    assert.equal(items.length, 13)
     if (r === 4 || r === 8) {
       const accessories = items.filter(ex => !ex.main)
       assert.deepEqual(
         accessories.map(ex => ex.range[0]),
-        [8, 15, 10, 8, 8, 10, 5, 10, 12, 5, 8, 8],
+        [8, 15, 8, 10, 5, 10, 12, 5, 8, 8],
       )
       assert.ok(accessories.every(ex => ex.easy && ex.count === 2 && ex.target === 'Easy'))
       for (const ex of items.filter(ex => ex.main)) {
@@ -192,4 +192,24 @@ test('gate does not silently prescribe an unlogged heavy weight, undo restores t
   assert.equal(workout(s.block, key).items[0].sets[0].kg, null)
   s = act(s, key, { type: 'slot', field: 'peak', value: 2 })
   assert.equal(workout(s.block, key).items[0].sets[0].kg, 100)
+})
+test('removed leg exercises are hidden unless logged, and logged sets survive', () => {
+  const key = '1-1'
+  let s = act(start(), key, { type: 'check' })
+  const ids = () => workout(s.block, key).items.map(ex => ex.id)
+  assert.deepEqual(ids(), ['squat'])
+  // Sessions keep all three slots, so other app versions can still read a synced log.
+  assert.equal(s.block.sessions[key].slots.length, 3)
+  for (const i of [1, 2]) s = act(s, key, { type: 'check', i })
+  assert.equal(workout(s.block, key).complete, true)
+
+  // A session where only the leg curl was logged, one of its three sets.
+  s = structuredClone(s)
+  s.block.sessions[key].slots[2].sets = [{ kg: 40, reps: 10, done: true }]
+  assert.deepEqual(ids(), ['squat', 'curl'])
+  assert.equal(workout(s.block, key).complete, true)
+  s = act(s, key, { type: 'slot', index: 2, field: 'rpe', value: 8 })
+  s = act(s, key, { type: 'edit', index: 2, field: 'kg', value: 45 })
+  assert.equal(s.block.sessions[key].slots[2].rpe, 8)
+  assert.equal(s.block.sessions[key].slots[2].sets[0].kg, 45)
 })

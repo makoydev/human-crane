@@ -42,7 +42,7 @@ test('single PR, latest estimate, block total and celebration only once', () => 
   let s = act(start(), '8-1', { type: 'edit', field: 'kg', value: 215 })
   const after = act(s, '8-1', { type: 'check' })
   const win = rewards(s, after, '8-1')
-  assert.deepEqual(win.messages, ['New squat PR · 215 kg!', '500 kg reached!'])
+  assert.deepEqual(win.messages, ['Session complete!', 'New squat PR · 215 kg!', '500 kg reached!'])
   s = act(win.state, '8-1', { type: 'slot', field: 'rpe', value: 9 })
   const { total, results } = scores(s.block)
   assert.equal(results.squat.tested, 215)
