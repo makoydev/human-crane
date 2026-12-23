@@ -197,7 +197,7 @@ test('new squat-day accessories never take over sets logged for the old ones', (
   const key = '1-1'
   const ids = s => workout(s.block, key).items.map(ex => ex.id)
   let s = act(start(), key, { type: 'check' })
-  assert.deepEqual(ids(s), ['squat', 'lateral', 'crunch'])
+  assert.deepEqual(ids(s), ['squat', 'lateral', 'biceps'])
   // The same three slots as before, so other app versions can still read a synced log.
   assert.equal(s.block.sessions[key].slots.length, 3)
 
@@ -205,15 +205,25 @@ test('new squat-day accessories never take over sets logged for the old ones', (
   const old = structuredClone(s)
   old.block.sessions[key].slots[1].sets = [{ kg: 120, reps: 10, done: true }]
   old.block.sessions[key].slots[2].sets = [{ kg: 40 }]
-  assert.deepEqual(ids(old), ['squat', 'leg', 'crunch'])
-  const [, leg, crunch] = workout(old.block, key).items
-  assert.deepEqual([leg.sets[0].kg, leg.complete, crunch.sets[0].kg], [120, true, null])
+  assert.deepEqual(ids(old), ['squat', 'leg', 'biceps'])
+  const [, leg, biceps] = workout(old.block, key).items
+  assert.deepEqual([leg.sets[0].kg, leg.complete, biceps.sets[0].kg], [120, true, null])
   assert.equal(workout(old.block, '2-1').items[1].weight, null)
   const edited = act(old, key, { type: 'slot', index: 1, field: 'rpe', value: 8 })
-  assert.deepEqual(ids(edited), ['squat', 'leg', 'crunch'])
+  assert.deepEqual(ids(edited), ['squat', 'leg', 'biceps'])
 
   s = act(old, key, { type: 'edit', index: 2, field: 'kg', value: 30 })
   s = act(s, key, { type: 'check', index: 2 })
-  assert.deepEqual(ids(s), ['squat', 'leg', 'crunch'])
+  assert.deepEqual(ids(s), ['squat', 'leg', 'biceps'])
   assert.equal(workout(s.block, '2-1').items[2].weight, 30)
+
+  // Cable crunches filled the slot for a while, and were logged with their id.
+  const abs = structuredClone(old)
+  abs.block.sessions[key].slots[2] = { id: 'crunch', sets: [{ kg: 45, reps: 12, done: true }] }
+  assert.deepEqual(ids(abs), ['squat', 'leg', 'crunch'])
+  assert.equal(workout(abs.block, '2-1').items[2].id, 'biceps')
+  assert.equal(workout(abs.block, '2-1').items[2].weight, null)
+  const typed = structuredClone(abs)
+  typed.block.sessions[key].slots[2].sets[0].done = false
+  assert.equal(workout(typed.block, key).items[2].sets[0].kg, null)
 })

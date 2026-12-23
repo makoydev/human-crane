@@ -8,6 +8,8 @@ export const slotList = (week, day) =>
 // Whether a slot was logged as the exercise that used to be there.
 const outdated = (day, index, slot) =>
   !!replaced[day]?.[index] && logged(slot) && slot.id !== schedule[day][index].id
+const formerly = (day, index, slot) =>
+  replaced[day][index].find(ex => ex.id === slot.id) ?? replaced[day][index][0]
 export const keys = block =>
   Array.from({ length: block.weeks }, (_, i) =>
     (i < 8 ? training : [0]).map(day => i + 1 + '-' + day),
@@ -55,7 +57,7 @@ export function substitute(id) {
 function buildSlot(block, week, day, index, planned, session, bench) {
   let slot = session.slots[index] ?? { sets: [] }
   const old = outdated(day, index, slot)
-  const ex = old ? replaced[day][index] : planned
+  const ex = old ? formerly(day, index, slot) : planned
   // Weights typed for the old exercise but never lifted don't apply to the new one.
   const tagged = !!replaced[day]?.[index]
   if (tagged && !old && slot.id !== ex.id) slot = { sets: [], id: ex.id }

@@ -51,7 +51,7 @@ maxes of 182.5 kg and 190 kg instead of 180 kg. A block already in progress move
 them when the app loads, and its logged sets are kept. Bench follows the guide.
 
 Tuesday swaps the guide's leg press and seated leg curl for cable lateral raises and
-kneeling cable crunches. Squats get a third back-off set from week 2, except in the deload
+face-away cable curls. Squats get a third back-off set from week 2, except in the deload
 and test weeks. Sets logged for the old exercises still show in their session.
 
 To rest on a training day, open the session and tap **Change training days**. You can push

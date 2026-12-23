@@ -104,13 +104,13 @@ export const schedule = {
       'Set the pulley low and work one arm at a time. Lead with the elbow, stop at shoulder height and keep the wrist relaxed.',
     ),
     exercise(
-      'crunch',
-      'Kneeling cable crunch',
+      'biceps',
+      'Face-away cable curl',
       3,
       [10, 15],
-      [8],
+      [7, 8],
       [60, 90],
-      'Curl your ribs toward your hips and keep the hips still. Hold the rope beside your head without pulling with your arms.',
+      'Face away from a low pulley and let your arm start slightly behind you. Work one arm at a time, lower slowly and stop if your elbow complains.',
     ),
   ],
   3: [
@@ -208,27 +208,41 @@ export const schedule = {
   ],
 }
 // Exercises that used to fill a slot, by day and slot index. A session that logged one
-// still shows it. New logs in these slots carry the exercise's `id` to tell them apart.
+// still shows it. Logs in these slots carry the exercise's `id` to tell them apart, except for
+// the first one listed, which was logged before ids existed.
 export const replaced = {
   1: {
-    1: exercise(
-      'leg',
-      'Leg press',
-      3,
-      [10, 15],
-      [8, 9],
-      [120, 180],
-      'Use full controlled depth with your pelvis supported and a relaxed grip on the handles.',
-    ),
-    2: exercise(
-      'curl',
-      'Seated leg curl',
-      3,
-      [8, 12],
-      [7.5, 8],
-      [90, 120],
-      'Leave at least two reps in reserve before Thursday’s pull. A lying curl works in the same slot if needed.',
-    ),
+    1: [
+      exercise(
+        'leg',
+        'Leg press',
+        3,
+        [10, 15],
+        [8, 9],
+        [120, 180],
+        'Use full controlled depth with your pelvis supported and a relaxed grip on the handles.',
+      ),
+    ],
+    2: [
+      exercise(
+        'curl',
+        'Seated leg curl',
+        3,
+        [8, 12],
+        [7.5, 8],
+        [90, 120],
+        'Leave at least two reps in reserve before Thursday’s pull. A lying curl works in the same slot if needed.',
+      ),
+      exercise(
+        'crunch',
+        'Kneeling cable crunch',
+        3,
+        [10, 15],
+        [8],
+        [60, 90],
+        'Curl your ribs toward your hips and keep the hips still. Hold the rope beside your head without pulling with your arms.',
+      ),
+    ],
   },
 }
 export const checklist = [

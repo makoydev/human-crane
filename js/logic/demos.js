@@ -237,6 +237,26 @@ const lateral = {
   ],
 }
 
+const behind = [15, 88]
+const facingAway = { hip: [62, 56], torso: 4, ankle: [62, 94] }
+const biceps = {
+  props: 'M8 6V94M8 88H13' + ring(behind, 2.5),
+  gear: [
+    { type: 'cable', from: behind },
+    { type: 'handle', r: 2 },
+  ],
+  poses: [
+    { ...facingAway, arm: [205, 200], time: { hold: 0.3 } },
+    { ...facingAway, arm: [196, 40], time: { move: 1, hold: 0.3, back: 2.2 } },
+  ],
+  note: 'Arm starts behind you · lower slowly',
+  steps: [
+    'Stand facing away from a low pulley with the handle in one hand.',
+    'Let your arm rest slightly behind your body, then curl without moving your elbow forward.',
+    'Lower slowly until your arm is almost straight.',
+  ],
+}
+
 const kneeling = { hip: [48, 73], leg: [180, 270], foot: 270 }
 const crunch = {
   props: 'M106 6V94M106 10H100' + ring([98, 10], 2.5),
@@ -380,6 +400,7 @@ export const demos = {
   rope,
   squat,
   lateral,
+  biceps,
   crunch,
   leg,
   curl,
