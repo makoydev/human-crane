@@ -347,6 +347,34 @@ summary::-webkit-details-marker {
 .notice.danger {
   background: var(--danger-bg);
 }
+.ramp {
+  margin: 4px 0 14px;
+}
+.ramp ol {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.ramp li {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 2px;
+  border-radius: 10px;
+  background: var(--inset);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.ramp li b {
+  color: var(--ink);
+  font-size: 15px;
+}
+.ramp li small {
+  display: block;
+  font-size: 11px;
+}
 .backoff {
   margin-top: 12px;
 }

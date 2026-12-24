@@ -33,6 +33,8 @@ publishing a change, open the app twice to see it. Add any new file to the
 - Tap **See how to do it** in an exercise for an animated demo, the key steps and
   a link to real videos. Warm-up steps show the same figures. The demos are drawn
   by the app, so they work offline; the video links need a connection.
+- The day's first barbell lift lists ramp-up sets with the plates for each side. They follow
+  the weight of the first working set, aren't logged, and go away once a set is done.
 - Tap a weight for direct entry and barbell plates. The check button records a
   set and starts the shortest prescribed rest interval by default. The timer
   presets can replace that interval. Phone sleep can delay sound and vibration.

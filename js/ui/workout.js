@@ -5,6 +5,7 @@ import { dateFor, pending, weekOrder, weekdayOf } from '../logic/calendar.js'
 import { workout, slotList, substitute } from '../logic/program.js'
 import { seconds, clock } from '../logic/timers.js'
 import { peak } from '../logic/gate.js'
+import { plates, rampUp } from '../logic/plates.js'
 import { icon, button, esc, fmt, pad, ring, toggle, checkIn } from './shared.js'
 
 const when = (condition, html) => (condition ? html : '')
@@ -217,6 +218,24 @@ function backOffs(ex) {
   </div>`
 }
 
+// Lighter sets to do before the day's first barbell lift. They follow the weight typed for
+// the first set, aren't logged, and disappear once a set is done or the elbow hurts.
+function rampSets(ex, isTest) {
+  const { kg } = ex.sets[0] ?? {}
+  const hurts = ex.slot.peak >= 4
+  if (ex.index || !ex.bar || !kg || ex.done || ex.slot.skip || hurts) return ''
+  const sets = rampUp(kg, { fromFloor: ex.id === 'deadlift', test: isTest })
+  if (!sets.length) return ''
+  const steps = sets.map(set => {
+    const side = plates(set.kg).side.join(' + ')
+    return `<li><b>${set.kg}</b> × ${set.reps}<small>${side || 'Bar'}</small></li>`
+  })
+  return `<div class="ramp">
+    <small>Ramp-up to ${kg} kg · plates per side</small>
+    <ol>${steps.join('')}</ol>
+  </div>`
+}
+
 function setTable(ex, isTest) {
   return `<div class="set columns">
       <span>Set</span>
@@ -271,6 +290,7 @@ function detail(ex, w) {
     ${when(backTired, toggle('session tired', 'Lower back tired from deadlifts?', w.session.tired))}
     ${painControls(ex)}
     ${when(repsFirst, '<small>Add reps before load.</small>')}
+    ${rampSets(ex, isTest)}
     ${when(!slot.skip, setTable(ex, isTest))}
     ${measures(ex, w)}
     ${when(ex.action === 'easy', easySuggestion(ex))}

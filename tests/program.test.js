@@ -5,6 +5,8 @@ import { mainPlan, workout, keys } from '../js/logic/program.js'
 import { lifts, training, waves } from '../js/logic/data.js'
 import { roundTo2p5, backOff, painCut } from '../js/logic/rounding.js'
 import { update } from '../js/logic/actions.js'
+import { rampUp } from '../js/logic/plates.js'
+import { today } from '../js/ui/workout.js'
 
 const date = '2026-12-14'
 const start = () => fresh(date)
@@ -226,4 +228,39 @@ test('new squat-day accessories never take over sets logged for the old ones', (
   const typed = structuredClone(abs)
   typed.block.sessions[key].slots[2].sets[0].done = false
   assert.equal(workout(typed.block, key).items[2].sets[0].kg, null)
+})
+
+test('ramp-up sets climb to just under the first working set', () => {
+  const list = (kg, options) => rampUp(kg, options).map(set => set.kg + 'x' + set.reps)
+  assert.deepEqual(list(142.5), ['20x8', '55x5', '85x3', '105x2', '130x1'])
+  assert.deepEqual(list(147.5, { fromFloor: true }), ['60x5', '90x3', '110x2', '135x1'])
+  assert.deepEqual(list(190, { fromFloor: true, test: true }), [
+    '75x5',
+    '105x3',
+    '135x2',
+    '150x1',
+    '170x1',
+  ])
+  assert.deepEqual(list(20), [])
+  for (let kg = 20; kg <= 300; kg += 2.5)
+    for (const options of [{}, { fromFloor: true }, { test: true }]) {
+      const loads = rampUp(kg, options).map(set => set.kg)
+      assert.ok(loads.every((load, i) => load < kg && load > (loads[i - 1] ?? 0)))
+    }
+})
+
+test('ramp-up sets show for the first barbell lift until it is started or hurts', () => {
+  const shown = (s, key) =>
+    today(s, key, new Set([0, 1, 2]), date, 0).match(/Ramp-up to [\d.]+ kg/g) ?? []
+  const s = start()
+  assert.deepEqual(shown(s, '1-3'), ['Ramp-up to 147.5 kg'])
+  assert.deepEqual(shown(s, '1-5'), ['Ramp-up to 115 kg'])
+  const lighter = act(s, '1-3', { type: 'edit', field: 'kg', value: 140 })
+  assert.deepEqual(shown(lighter, '1-3'), ['Ramp-up to 140 kg'])
+  assert.deepEqual(shown(act(s, '1-3', { type: 'check' }), '1-3'), [])
+  assert.deepEqual(shown(act(s, '1-0', { type: 'slot', field: 'peak', value: 4 }), '1-0'), [])
+  assert.deepEqual(
+    shown(act(s, '1-0', { type: 'session', field: 'manual', value: true }), '1-0'),
+    [],
+  )
 })
