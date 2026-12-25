@@ -1,6 +1,7 @@
 import { schedule, reps, targets, training, replaced } from './data.js'
 import { backOff } from './rounding.js'
 import { timeline, logged, peak } from './gate.js'
+import { dateFor } from './calendar.js'
 import { suggest, effort } from './progression.js'
 
 export const slotList = (week, day) =>
@@ -26,13 +27,41 @@ export function liftHistory(block, day, until = block.weeks + 1, bench = timelin
   return history
 }
 
-export function lastLoad(block, week, day, index) {
+// The latest earlier week that logged this slot as exercise `id`, ignoring swaps.
+function lastLogged(block, week, day, index, id = schedule[day][index].id) {
   for (let w = week - 1; w > 0; w--) {
-    const slot = block.sessions[w + '-' + day]?.slots[index]
-    if (outdated(day, index, slot)) continue
-    if (!slot?.swap && logged(slot)) return slot.sets.findLast(s => s.done).kg
+    const key = w + '-' + day
+    const slot = block.sessions[key]?.slots[index]
+    if (!logged(slot) || slot.swap) continue
+    const loggedId = outdated(day, index, slot)
+      ? formerly(day, index, slot).id
+      : schedule[day][index].id
+    if (loggedId === id) return { key, slot }
   }
-  return block.starts[schedule[day][index].id] ?? null
+}
+
+export function lastLoad(block, week, day, index) {
+  const last = lastLogged(block, week, day, index)
+  return last
+    ? last.slot.sets.findLast(s => s.done).kg
+    : (block.starts[schedule[day][index].id] ?? null)
+}
+
+// What was lifted the last time an exercise was done, looking back into archived blocks when
+// this one has no earlier log. For display only; it never changes a prescription.
+export function lastTime({ block, history }, key, ex) {
+  const [week, day] = key.split('-').map(Number)
+  for (const past of [block, ...[...history].reverse()]) {
+    const last = lastLogged(past, past === block ? week : past.weeks + 1, day, ex.index, ex.id)
+    if (!last) continue
+    const sets = last.slot.sets.filter(set => set.done)
+    return {
+      date: past.sessions[last.key].loggedOn ?? dateFor(past, last.key),
+      sets,
+      rpe: last.slot.rpe,
+      gate: !!sets[0].gateLoad,
+    }
+  }
 }
 
 export function mainPlan(block, id, row, history = [], relief = false, actual) {

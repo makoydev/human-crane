@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fresh } from '../js/logic/rollover.js'
-import { mainPlan, workout, keys } from '../js/logic/program.js'
+import { fresh, rollover } from '../js/logic/rollover.js'
+import { mainPlan, workout, keys, lastTime } from '../js/logic/program.js'
 import { lifts, training, waves } from '../js/logic/data.js'
 import { roundTo2p5, backOff, painCut } from '../js/logic/rounding.js'
 import { update } from '../js/logic/actions.js'
@@ -263,4 +263,50 @@ test('ramp-up sets show for the first barbell lift until it is started or hurts'
     shown(act(s, '1-0', { type: 'session', field: 'manual', value: true }), '1-0'),
     [],
   )
+})
+
+test('last time shows the latest earlier log of the same exercise', () => {
+  const view = (s, key) => today(s, key, new Set([0, 1, 2]), date, 0)
+  const last = (s, key, index = 0) => lastTime(s, key, workout(s.block, key).items[index])
+  let s = start()
+  assert.equal(last(s, '2-3'), undefined)
+  assert.doesNotMatch(view(s, '2-3'), /Last time/)
+
+  for (const i of [0, 1, 2]) s = act(s, '1-3', { type: 'check', i })
+  s = act(s, '1-3', { type: 'slot', field: 'rpe', value: 7 })
+  // The session itself has no earlier log; week 3 skips the empty week 2.
+  assert.equal(last(s, '1-3'), undefined)
+  assert.deepEqual(
+    last(s, '3-3').sets.map(set => [set.kg, set.reps]),
+    [
+      [147.5, 5],
+      [132.5, 5],
+      [132.5, 5],
+    ],
+  )
+  const html = view(s, '3-3')
+  assert.match(html, /Last time · Dec 14 · Top RPE 7/)
+  assert.match(html, /<b>147.5<\/b> × 5<span>\/<\/span><b>132.5<\/b> × 5, 5/)
+
+  // A new block looks back into the archived one, but its own logs come first.
+  s = rollover(s, s.block.maxes, date)
+  assert.equal(last(s, '1-3').sets[0].kg, 147.5)
+  s = act(s, '1-3', { type: 'edit', field: 'kg', value: 150 })
+  s = act(s, '1-3', { type: 'check' })
+  assert.equal(last(s, '2-3').sets[0].kg, 150)
+  assert.equal(last(s, '1-3').sets[0].kg, 147.5)
+})
+
+test('last time ignores swapped lifts and exercises that used to fill the slot', () => {
+  const last = (s, key, index) => lastTime(s, key, workout(s.block, key).items[index])
+  let s = start()
+  s.block.sessions['1-1'] = {
+    slots: [
+      { sets: [{ kg: 60, reps: 5, done: true }], swap: true },
+      { sets: [{ kg: 200, reps: 12, done: true }] },
+      { sets: [] },
+    ],
+  }
+  assert.equal(last(s, '2-1', 0), undefined)
+  assert.equal(last(s, '2-1', 1), undefined)
 })
