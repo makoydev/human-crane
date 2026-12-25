@@ -2,7 +2,7 @@
 // Every function returns an HTML string; main.js handles the clicks via data-act.
 import { days, titles, waves, checklist, warmup } from '../logic/data.js'
 import { dateFor, pending, weekOrder, weekdayOf } from '../logic/calendar.js'
-import { workout, slotList, substitute } from '../logic/program.js'
+import { workout, slotList, substitute, lastTime } from '../logic/program.js'
 import { seconds, clock } from '../logic/timers.js'
 import { peak } from '../logic/gate.js'
 import { plates, rampUp } from '../logic/plates.js'
@@ -236,6 +236,23 @@ function rampSets(ex, isTest) {
   </div>`
 }
 
+// The sets logged last time, with neighbouring sets at the same weight grouped together.
+function lastSets(ex, last) {
+  if (!last || ex.slot.skip || ex.slot.swap) return ''
+  const groups = []
+  for (const { kg, reps } of last.sets) {
+    const group = groups.at(-1)
+    if (group?.kg === kg) group.reps.push(reps)
+    else groups.push({ kg, reps: [reps] })
+  }
+  const sets = groups.map(({ kg, reps }) => `<b>${kg ?? '—'}</b> × ${reps.join(', ')}`)
+  const effort = last.rpe == null ? '' : ` · ${ex.main ? 'Top RPE' : 'RPE'} ${last.rpe}`
+  return `<div class="last">
+    <small>Last time · ${fmt(last.date)}${last.gate ? ' · Gate Mode' : ''}${effort}</small>
+    <p>${sets.join('<span>/</span>')}</p>
+  </div>`
+}
+
 function setTable(ex, isTest) {
   return `<div class="set columns">
       <span>Set</span>
@@ -275,7 +292,7 @@ function measures(ex, w) {
   </div>`
 }
 
-function detail(ex, w) {
+function detail(ex, w, last) {
   const { slot } = ex
   const isTest = ex.main && ex.row === 8
   const accessory = !ex.main && !ex.gate
@@ -290,6 +307,7 @@ function detail(ex, w) {
     ${when(backTired, toggle('session tired', 'Lower back tired from deadlifts?', w.session.tired))}
     ${painControls(ex)}
     ${when(repsFirst, '<small>Add reps before load.</small>')}
+    ${lastSets(ex, last)}
     ${rampSets(ex, isTest)}
     ${when(!slot.skip, setTable(ex, isTest))}
     ${measures(ex, w)}
@@ -308,7 +326,7 @@ function restRange(rest) {
   return rest.map(n => (inMinutes ? n / 60 : n)).join('–') + (inMinutes ? ' min' : ' s')
 }
 
-function exerciseCard(ex, w, open) {
+function exerciseCard(ex, w, open, last) {
   const header = `<span class="badge">${ex.complete ? icon('check') : pad(ex.index + 1)}</span>
     <div>
       <h2>${ex.name}</h2>
@@ -317,7 +335,7 @@ function exerciseCard(ex, w, open) {
     ${icon('down')}`
   return `<article class="card exercise ${open ? 'expanded' : ''}" id="ex${ex.index}">
     ${button('expand ' + ex.index, header, 'line title')}
-    ${open && !ex.finished ? detail(ex, w) : ''}
+    ${open && !ex.finished ? detail(ex, w, last) : ''}
   </article>`
 }
 
@@ -375,7 +393,7 @@ export function today(state, key, open, date, now) {
       <div class="lifts">
         ${when(w.day === 1, preFlight(w.session))}
         ${when(w.week === 7 && w.day === 5, miniTaper(w.session))}
-        ${w.items.map(ex => exerciseCard(ex, w, open.has(ex.index))).join('')}
+        ${w.items.map(ex => exerciseCard(ex, w, open.has(ex.index), lastTime(state, key, ex))).join('')}
         ${notesCard(w)}
       </div>
     </div>`

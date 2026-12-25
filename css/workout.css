@@ -347,6 +347,21 @@ summary::-webkit-details-marker {
 .notice.danger {
   background: var(--danger-bg);
 }
+.last {
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--inset);
+}
+.last p {
+  margin: 4px 0 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.last span {
+  margin: 0 8px;
+  color: var(--muted);
+}
 .ramp {
   margin: 4px 0 14px;
 }
