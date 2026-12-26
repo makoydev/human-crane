@@ -54,7 +54,7 @@ export const record = { squat: 355, bench: 218, deadlift: 355.5 }
 export const recordTotal = Object.values(record).reduce((a, b) => a + b)
 export function milestones(custom) {
   return [
-    ...[470, 500, 550, 600, 700, 800, recordTotal].map(kg => ({ kg, id: 'fixed' + kg })),
+    ...[500, 550, 600, 700, 800, recordTotal].map(kg => ({ kg, id: 'fixed' + kg })),
     ...custom,
   ].sort((a, b) => a.kg - b.kg)
 }

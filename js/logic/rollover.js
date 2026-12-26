@@ -1,4 +1,4 @@
-import { lifts, plans, maxes, starts, schedule } from './data.js'
+import { lifts, plans, maxes, bodyweight, starts, schedule } from './data.js'
 import { lastLoad } from './program.js'
 import { roundTo2p5 } from './rounding.js'
 import { scores } from './scores.js'
@@ -12,9 +12,9 @@ export function fresh(date) {
     schemaVersion: 1,
     history: [],
     milestones: [],
-    celebrated: ['fixed470'],
+    celebrated: [],
     timers: {},
-    settings: { bw: 77, sex: 'men', sound: true, vibrate: true, auto: true },
+    settings: { bw: bodyweight, sex: 'men', sound: true, vibrate: true, auto: true },
     block: {
       number: 1,
       weeks: 8,

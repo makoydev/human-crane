@@ -15,7 +15,7 @@ test('all 40 workouts render, as do test week, dashboard, history, and rest days
     const html = today(s, key, new Set([0, 1, 2]), date, 0)
     assert.equal(html.match(/<article/g).length, 3)
     assert.doesNotMatch(html, /undefined|NaN/)
-    if (key === '8-0') assert.match(html, /112.5–115 kg if ready/)
+    if (key === '8-0') assert.match(html, /102.5–105 kg if ready/)
     if (key.endsWith('-0')) s = update(s, key, { type: 'check', index: 0, i: 0 }, 0, date)
   }
   for (const html of [

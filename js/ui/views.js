@@ -20,7 +20,7 @@ export function weeks(block, week) {
   return `<div class="weeks">${buttons.join('')}</div>`
 }
 
-// The page-5 table of the guide, with any holds and accepted increases applied.
+// The block's table of main-lift loads, with any holds and accepted increases applied.
 function plannedTable(block) {
   const cell = (id, row) => {
     const plan = mainPlan(block, id, row)

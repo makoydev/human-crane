@@ -7,7 +7,7 @@ import { fresh } from '../js/logic/rollover.js'
 import { workout } from '../js/logic/program.js'
 import { update } from '../js/logic/actions.js'
 
-function monday({ kg = 85, rpe = 7, peak = 0, decision, ...fields } = {}) {
+function monday({ kg = 77.5, rpe = 7, peak = 0, decision, ...fields } = {}) {
   return {
     before: 1,
     am: 1,
@@ -70,11 +70,11 @@ test('E. other 14 slots follow calendar, including Friday and both main lifts', 
 test('F. editing an older score recomputes the timeline, including offsets', () => {
   const { block } = fresh('2026-01-01')
   block.sessions = { '1-0': monday({ rpe: 8 }), '2-0': clean, '3-0': clean }
-  assert.equal(workout(block, '2-0').items[0].weight, 85)
+  assert.equal(workout(block, '2-0').items[0].weight, 77.5)
   assert.equal(timeline(block)[3].row, 4)
   block.sessions['1-0'].before = 4
   assert.equal(timeline(block)[3].row, 1)
-  assert.equal(workout(block, '4-0').items[0].weight, 85)
+  assert.equal(workout(block, '4-0').items[0].weight, 77.5)
 })
 test('catch-up adds a Monday slot only, never compresses or skips a bench row', () => {
   let s = fresh('2026-01-01')
@@ -86,11 +86,11 @@ test('catch-up adds a Monday slot only, never compresses or skips a bench row', 
 })
 test('high effort holds 1→2, 2→3, 3→7, 5→6, 6→7 and shifts intervening rows', () => {
   for (const [row, target, kg] of [
-    [1, 2, 85],
-    [2, 3, 90],
-    [3, 7, 95],
-    [5, 6, 87.5],
-    [6, 7, 92.5],
+    [1, 2, 77.5],
+    [2, 3, 82.5],
+    [3, 7, 87.5],
+    [5, 6, 80],
+    [6, 7, 85],
   ]) {
     const history = [{ row, session: monday({ kg, rpe: 9.5 }) }]
     const next = suggest(plans.bench, target, history)
@@ -99,7 +99,7 @@ test('high effort holds 1→2, 2→3, 3→7, 5→6, 6→7 and shifts intervening
     if (row === 3)
       assert.deepEqual(
         [4, 5, 6].map(x => suggest(plans.bench, x, history).weight),
-        [82.5, 85, 90],
+        [75, 77.5, 82.5],
       )
   }
   assert.equal(effort(1, monday({ rpe: 7.5 })), undefined)
@@ -108,12 +108,12 @@ test('high effort holds 1→2, 2→3, 3→7, 5→6, 6→7 and shifts intervening
 test('easy only on accept with low pain, rows 4/8 are inert and deload capped', () => {
   const next = (row, details) =>
     suggest(plans.bench, row, [{ row: 1, session: monday({ rpe: 6, ...details }) }]).weight
-  assert.equal(next(2, {}), 90)
-  assert.equal(next(2, { decision: 'dismiss' }), 90)
-  assert.equal(next(2, { decision: 'accept', peak: 4 }), 90)
-  assert.equal(next(2, { decision: 'accept', peak: 3 }), 92.5)
-  assert.equal(next(4, { decision: 'accept' }), 85)
-  assert.equal(next(8, { decision: 'accept' }), 112.5)
+  assert.equal(next(2, {}), 82.5)
+  assert.equal(next(2, { decision: 'dismiss' }), 82.5)
+  assert.equal(next(2, { decision: 'accept', peak: 4 }), 82.5)
+  assert.equal(next(2, { decision: 'accept', peak: 3 }), 85)
+  assert.equal(next(4, { decision: 'accept' }), 77.5)
+  assert.equal(next(8, { decision: 'accept' }), 102.5)
   for (const row of [4, 8])
     for (const rpe of [5, 10]) assert.equal(effort(row, monday({ rpe })), undefined)
 })
@@ -132,7 +132,7 @@ test('accepted offsets accumulate on independent rows and ignore both gate RPEs'
     '3-0': monday({ rpe: 6, decision: 'accept' }),
     '4-0': monday({ rpe: 6.5, decision: 'accept' }),
   }
-  assert.equal(workout(block, '3-0').items[0].weight, 85)
-  assert.equal(workout(block, '4-0').items[0].weight, 92.5)
-  assert.equal(workout(block, '5-0').items[0].weight, 100)
+  assert.equal(workout(block, '3-0').items[0].weight, 77.5)
+  assert.equal(workout(block, '4-0').items[0].weight, 85)
+  assert.equal(workout(block, '5-0').items[0].weight, 92.5)
 })
