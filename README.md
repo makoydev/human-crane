@@ -1,8 +1,7 @@
 # Strength Block
 
-A personal, offline-capable workout log for the eight-week program in
-[the program guide](docs/program-guide.txt). It uses plain HTML, CSS and
-JavaScript modules. There are no dependencies or build tools. The log can
+An offline-capable workout log for an eight-week powerlifting program. It uses plain
+HTML, CSS and JavaScript modules. There are no dependencies or build tools. The log can
 optionally sync through [Supabase](https://supabase.com).
 
 ## Run
@@ -50,13 +49,13 @@ publishing a change, open the app twice to see it. Add any new file to the
   today if already Monday. Finish any delayed bench rows before rolling over
   if you want their results in the new plan.
 
-The squat and deadlift loads are heavier than the printed guide's. They are based on
-maxes of 182.5 kg and 190 kg instead of 180 kg. A block already in progress moves to
-them when the app loads, and its logged sets are kept. Bench follows the guide.
+A new log opens with sample maxes, loads and bodyweight from `js/logic/data.js`. A log
+that has been opened before keeps its own numbers. You can change the bodyweight and maxes
+in Settings, and any weight in a session. The planned loads move to your maxes when you
+start the next block.
 
-Tuesday swaps the guide's leg press and seated leg curl for cable lateral raises and
-face-away cable curls. Squats get a third back-off set from week 2, except in the deload
-and test weeks. Sets logged for the old exercises still show in their session.
+Squats get a third back-off set from week 2, except in the deload and test weeks. Sets
+logged for exercises that have since been replaced still show in their session.
 
 To rest on a training day, open the session and tap **Change training days**. You can push
 the rest of the week back a day or move one session. Only that week changes.

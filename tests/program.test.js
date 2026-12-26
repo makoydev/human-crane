@@ -14,14 +14,14 @@ const act = (s, key, action) => update(s, key, { index: 0, i: 0, ...action }, 0,
 
 test('all main-lift rows including printed back-offs, reps and effort', () => {
   const table = [
-    [5, 7, 85, 77.5, 142.5, 127.5, 147.5, 132.5],
-    [4, 7.5, 90, 80, 150, 135, 155, 140],
-    [3, 8, 95, 85, 157.5, 142.5, 162.5, 147.5],
-    [3, 6, 85, 77.5, 142.5, 127.5, 145, 130],
-    [5, 7.5, 87.5, 80, 150, 135, 152.5, 137.5],
-    [4, 8, 92.5, 82.5, 157.5, 142.5, 160, 145],
-    [3, 8.5, 97.5, 87.5, 165, 147.5, 170, 152.5],
-    [1, '9–9.5', [112.5, 115], null, [187.5, 192.5], null, [190, 195], null],
+    [5, 7, 77.5, 70, 117.5, 105, 155, 140],
+    [4, 7.5, 82.5, 75, 122.5, 110, 162.5, 147.5],
+    [3, 8, 87.5, 80, 130, 117.5, 170, 152.5],
+    [3, 6, 77.5, 70, 117.5, 105, 152.5, 137.5],
+    [5, 7.5, 80, 72.5, 122.5, 110, 160, 145],
+    [4, 8, 85, 77.5, 130, 117.5, 167.5, 150],
+    [3, 8.5, 90, 80, 135, 122.5, 180, 162.5],
+    [1, '9–9.5', [102.5, 105], null, [152.5, 157.5], null, [200, 205], null],
   ]
   assert.deepEqual(waves, [
     'First wave',
@@ -89,7 +89,7 @@ test('manual edits, top weight changes, grinder relief, completed work and undo 
     edit = (i, value) => (s = act(s, key, { type: 'edit', field: 'kg', i, value }))
   const weights = () => workout(s.block, key).items[0].sets.map(set => set.kg)
   edit(1, 72.5)
-  assert.deepEqual(weights(), [85, 72.5, 77.5, 77.5])
+  assert.deepEqual(weights(), [77.5, 72.5, 70, 70])
   edit(0, 100)
   assert.deepEqual(weights(), [100, 90, 90, 90])
   s = act(s, key, { type: 'check' })
@@ -123,7 +123,7 @@ test('accessories carry last logged loads and suggest increases only after meeti
   let s = start()
   assert.deepEqual(
     workout(s.block, '1-5').items.map(ex => ex.weight),
-    [115, 110, 28],
+    [95, 115, 24],
   )
   const key = '1-0'
   s = act(s, key, { type: 'edit', field: 'kg', index: 1, value: 55 })
@@ -151,7 +151,7 @@ test('pain trigger replaces work in place, preserves completed sets and cuts the
   s = act(s, key, { type: 'cut' })
   assert.deepEqual(
     workout(s.block, key).items[0].sets.map(x => x.kg),
-    [85, 70, 70],
+    [77.5, 62.5, 62.5],
   )
   s = act(s, key, { type: 'slot', field: 'peak', value: 7 })
   s = act(s, key, { type: 'swap' })
@@ -232,14 +232,14 @@ test('new squat-day accessories never take over sets logged for the old ones', (
 
 test('ramp-up sets climb to just under the first working set', () => {
   const list = (kg, options) => rampUp(kg, options).map(set => set.kg + 'x' + set.reps)
-  assert.deepEqual(list(142.5), ['20x8', '55x5', '85x3', '105x2', '130x1'])
-  assert.deepEqual(list(147.5, { fromFloor: true }), ['60x5', '90x3', '110x2', '135x1'])
-  assert.deepEqual(list(190, { fromFloor: true, test: true }), [
-    '75x5',
-    '105x3',
-    '135x2',
-    '150x1',
-    '170x1',
+  assert.deepEqual(list(117.5), ['20x8', '45x5', '70x3', '90x2', '105x1'])
+  assert.deepEqual(list(155, { fromFloor: true }), ['60x5', '95x3', '115x2', '140x1'])
+  assert.deepEqual(list(200, { fromFloor: true, test: true }), [
+    '80x5',
+    '110x3',
+    '140x2',
+    '160x1',
+    '180x1',
   ])
   assert.deepEqual(list(20), [])
   for (let kg = 20; kg <= 300; kg += 2.5)
@@ -253,8 +253,8 @@ test('ramp-up sets show for the first barbell lift until it is started or hurts'
   const shown = (s, key) =>
     today(s, key, new Set([0, 1, 2]), date, 0).match(/Ramp-up to [\d.]+ kg/g) ?? []
   const s = start()
-  assert.deepEqual(shown(s, '1-3'), ['Ramp-up to 147.5 kg'])
-  assert.deepEqual(shown(s, '1-5'), ['Ramp-up to 115 kg'])
+  assert.deepEqual(shown(s, '1-3'), ['Ramp-up to 155 kg'])
+  assert.deepEqual(shown(s, '1-5'), ['Ramp-up to 95 kg'])
   const lighter = act(s, '1-3', { type: 'edit', field: 'kg', value: 140 })
   assert.deepEqual(shown(lighter, '1-3'), ['Ramp-up to 140 kg'])
   assert.deepEqual(shown(act(s, '1-3', { type: 'check' }), '1-3'), [])
@@ -279,22 +279,22 @@ test('last time shows the latest earlier log of the same exercise', () => {
   assert.deepEqual(
     last(s, '3-3').sets.map(set => [set.kg, set.reps]),
     [
-      [147.5, 5],
-      [132.5, 5],
-      [132.5, 5],
+      [155, 5],
+      [140, 5],
+      [140, 5],
     ],
   )
   const html = view(s, '3-3')
   assert.match(html, /Last time · Dec 14 · Top RPE 7/)
-  assert.match(html, /<b>147.5<\/b> × 5<span>\/<\/span><b>132.5<\/b> × 5, 5/)
+  assert.match(html, /<b>155<\/b> × 5<span>\/<\/span><b>140<\/b> × 5, 5/)
 
   // A new block looks back into the archived one, but its own logs come first.
   s = rollover(s, s.block.maxes, date)
-  assert.equal(last(s, '1-3').sets[0].kg, 147.5)
+  assert.equal(last(s, '1-3').sets[0].kg, 155)
   s = act(s, '1-3', { type: 'edit', field: 'kg', value: 150 })
   s = act(s, '1-3', { type: 'check' })
   assert.equal(last(s, '2-3').sets[0].kg, 150)
-  assert.equal(last(s, '1-3').sets[0].kg, 147.5)
+  assert.equal(last(s, '1-3').sets[0].kg, 155)
 })
 
 test('last time ignores swapped lifts and exercises that used to fill the slot', () => {

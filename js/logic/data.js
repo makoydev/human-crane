@@ -1,18 +1,14 @@
 export const lifts = ['bench', 'squat', 'deadlift']
-export const maxes = { bench: 110, squat: 182.5, deadlift: 190 }
+// Sample numbers for a new log, not anyone's real ones. A saved log keeps its own copy of
+// all of these, so changing them never affects a block that already exists.
+export const maxes = { bench: 100, squat: 150, deadlift: 200 }
+export const bodyweight = 80
 export const plans = {
-  bench: [85, 90, 95, 85, 87.5, 92.5, 97.5, [112.5, 115]],
-  squat: [142.5, 150, 157.5, 142.5, 150, 157.5, 165, [187.5, 192.5]],
-  deadlift: [147.5, 155, 162.5, 145, 152.5, 160, 170, [190, 195]],
+  bench: [77.5, 82.5, 87.5, 77.5, 80, 85, 90, [102.5, 105]],
+  squat: [117.5, 122.5, 130, 117.5, 122.5, 130, 135, [152.5, 157.5]],
+  deadlift: [155, 162.5, 170, 152.5, 160, 167.5, 180, [200, 205]],
 }
-// The printed guide's loads, built on 180 kg maxes. A saved block still using them
-// is moved to the plans above when it is loaded (see upgradeLoads in backup.js).
-export const guideMax = 180
-export const guidePlans = {
-  squat: [140, 147.5, 155, 140, 147.5, 155, 162.5, [185, 190]],
-  deadlift: [140, 147.5, 155, 140, 147.5, 155, 165, [185, 190]],
-}
-export const starts = { tempo: 75, high: 115, rdl: 110, incline: 28 }
+export const starts = { tempo: 67.5, high: 95, rdl: 115, incline: 24 }
 export const waves = [
   'First wave',
   'Build',
@@ -152,7 +148,7 @@ export const schedule = {
       [5],
       [7],
       [120, 180],
-      'Lower for three seconds, pause one second and press. Start around 75 kg only if comfortable. Practise the touch point without grinding before Saturday.',
+      'Lower for three seconds, pause one second and press. Use the suggested weight only if comfortable. Practise the touch point without grinding before Saturday.',
       'bar',
     ),
     exercise(
@@ -182,7 +178,7 @@ export const schedule = {
       [5],
       [7],
       [120, 180],
-      'Start around 115 kg. Use a wide thumbless grip if secure and a two-second pause. Practise depth and leg drive.',
+      'Use a wide thumbless grip if secure and a two-second pause. Practise depth and leg drive.',
       'bar',
     ),
     exercise(
@@ -192,7 +188,7 @@ export const schedule = {
       [8],
       [7],
       [120, 180],
-      'Start around 110 kg with straps. Keep RDLs at RPE 7. In weeks 3 and 7, cut to 2 × 8 if your back is tired from Thursday.',
+      'Use straps. Keep RDLs at RPE 7. In weeks 3 and 7, cut to 2 × 8 if your back is tired from Thursday.',
       'bar',
     ),
     exercise(
@@ -202,7 +198,7 @@ export const schedule = {
       [8, 12],
       [7, 7.5],
       [120, 180],
-      'Use a 30° bench, palms neutral or angled 45°. Start around 28–30 kg per hand if comfortable. Leave 2–3 clean reps. Lower the next load if Monday feels weaker or the elbow worsens.',
+      'Use a 30° bench, palms neutral or angled 45°. Leave 2–3 clean reps. Lower the next load if Monday feels weaker or the elbow worsens.',
       'db',
     ),
   ],
@@ -248,7 +244,7 @@ export const replaced = {
 export const checklist = [
   'J-cups lowered 1 notch',
   'Wide grip',
-  'Bare-wrist warm-ups to ~130 kg',
+  'Bare-wrist warm-ups',
   'Grippy cotton shirt',
 ]
 export const warmup = [
